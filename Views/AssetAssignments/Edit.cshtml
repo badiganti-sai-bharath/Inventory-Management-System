@@ -1,0 +1,335 @@
+@model InventoryManagementSystem.Models.AssetAssignment
+
+@{
+    ViewData["Title"] = "Edit Asset Assignment";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-pencil-square text-primary me-2"></i>
+                Edit Asset Assignment
+            </h2>
+
+            <p class="text-muted mb-0">
+                Update the user, assignment date, or remarks for this assignment.
+            </p>
+        </div>
+
+        <a asp-controller="AssetAssignments"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Assignments
+
+        </a>
+
+    </div>
+
+
+    <!-- VALIDATION SUMMARY -->
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger"
+         role="alert">
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-person-workspace text-primary me-2"></i>
+                Assignment Information
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <form asp-controller="AssetAssignments"
+                  asp-action="Edit"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <!-- HIDDEN ID -->
+                <input type="hidden"
+                       asp-for="Id" />
+
+                <!-- HIDDEN ASSET ID -->
+                <input type="hidden"
+                       asp-for="AssetId" />
+
+                <!-- HIDDEN ACTIVE STATUS -->
+                <input type="hidden"
+                       asp-for="IsActive" />
+
+
+                <div class="row g-4">
+
+                    <!-- ASSET -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Asset
+                        </label>
+
+                        <div class="form-control bg-light">
+
+                            @if (Model.Asset != null)
+                            {
+                                <div class="fw-semibold">
+                                    @Model.Asset.AssetCode
+                                </div>
+
+                                <small class="text-muted">
+                                    @Model.Asset.Name
+                                </small>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    Asset information unavailable
+                                </span>
+                            }
+
+                        </div>
+
+                        <div class="form-text">
+                            The asset cannot be changed after assignment.
+                        </div>
+
+                    </div>
+
+
+                    <!-- CURRENT STATUS -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Assignment Status
+                        </label>
+
+                        <div class="form-control bg-light">
+
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-arrow-return-left me-1"></i>
+                                    Returned
+                                </span>
+                            }
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ASSIGN TO -->
+                    <div class="col-md-6">
+
+                        <label asp-for="UserId"
+                               class="form-label fw-semibold">
+
+                            Assign To
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <select asp-for="UserId"
+                                class="form-select">
+
+                            <option value="">
+                                -- Select Active User --
+                            </option>
+
+                            @if (ViewBag.Users != null)
+                            {
+                                foreach (var user in ViewBag.Users)
+                                {
+                                    <option value="@user.Id">
+
+                                        @user.FirstName
+                                        @user.LastName
+                                        -
+                                        @user.Email
+
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                        <span asp-validation-for="UserId"
+                              class="text-danger">
+                        </span>
+
+                        <div class="form-text">
+                            Only active users are available for selection.
+                        </div>
+
+                    </div>
+
+
+                    <!-- ASSIGNMENT DATE -->
+                    <div class="col-md-6">
+
+                        <label asp-for="AssignmentDate"
+                               class="form-label fw-semibold">
+
+                            Assignment Date
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input asp-for="AssignmentDate"
+                               type="datetime-local"
+                               class="form-control" />
+
+                        <span asp-validation-for="AssignmentDate"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- RETURN DATE -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Return Date
+                        </label>
+
+                        <input type="text"
+                               class="form-control bg-light"
+                               value="Not returned"
+                               readonly />
+
+                        <div class="form-text">
+                            The return date is set automatically when the asset is returned.
+                        </div>
+
+                    </div>
+
+
+                    <!-- REMARKS -->
+                    <div class="col-12">
+
+                        <label asp-for="Remarks"
+                               class="form-label fw-semibold">
+
+                            Remarks
+
+                        </label>
+
+                        <textarea asp-for="Remarks"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Enter assignment remarks or notes"></textarea>
+
+                        <span asp-validation-for="Remarks"
+                              class="text-danger">
+                        </span>
+
+                        <div class="form-text">
+                            Optional notes related to this assignment.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- INFORMATION -->
+                <div class="alert alert-info mt-4 mb-0">
+
+                    <div class="d-flex">
+
+                        <i class="bi bi-info-circle-fill fs-5 me-2"></i>
+
+                        <div>
+
+                            <strong>Important</strong>
+
+                            <ul class="mb-0 mt-2">
+
+                                <li>
+                                    The assigned asset cannot be changed from this page.
+                                </li>
+
+                                <li>
+                                    Only active users can be selected.
+                                </li>
+
+                                <li>
+                                    The assignment must remain active to be edited.
+                                </li>
+
+                                <li>
+                                    Return the asset using the
+                                    <strong>Return</strong> action when the assignment is completed.
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a asp-controller="AssetAssignments"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Update Assignment
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync(
+            "_ValidationScriptsPartial");
+    }
+
+}

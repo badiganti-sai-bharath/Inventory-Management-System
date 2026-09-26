@@ -1,0 +1,707 @@
+@model IEnumerable<InventoryManagementSystem.Models.Asset>
+
+@{
+    ViewData["Title"] = "Asset Report";
+
+    var assets = Model.ToList();
+
+    var totalAssets = assets.Count;
+    var availableAssets = assets.Count(a => a.Status == "Available");
+    var assignedAssets = assets.Count(a => a.Status == "Assigned");
+    var maintenanceAssets = assets.Count(a => a.Status == "Under Maintenance");
+    var damagedAssets = assets.Count(a => a.Status == "Damaged");
+    var retiredAssets = assets.Count(a => a.Status == "Retired");
+    var lostAssets = assets.Count(a => a.Status == "Lost");
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-box-seam text-primary me-2"></i>
+                Asset Report
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Complete organisational asset inventory.
+
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+
+            <a asp-controller="Assets"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+
+                <i class="bi bi-box-seam me-1"></i>
+                Asset Management
+
+            </a>
+
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Reports
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- TOTAL -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Total Assets
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @totalAssets
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    text-primary
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-box-seam fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- AVAILABLE -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Available
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @availableAssets
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-success
+                                    bg-opacity-10
+                                    text-success
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-check-circle fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ASSIGNED -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Assigned
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @assignedAssets
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-warning
+                                    bg-opacity-10
+                                    text-warning
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-person-check fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- MAINTENANCE -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Under Maintenance
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @maintenanceAssets
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-danger
+                                    bg-opacity-10
+                                    text-danger
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-tools fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SECONDARY STATUS SUMMARY -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-bar-chart
+                          text-primary me-2"></i>
+
+                Asset Status Summary
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-4 col-lg-2">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <div class="text-muted small">
+                            Available
+                        </div>
+
+                        <div class="fs-4 fw-bold text-success">
+                            @availableAssets
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4 col-lg-2">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <div class="text-muted small">
+                            Assigned
+                        </div>
+
+                        <div class="fs-4 fw-bold text-warning">
+                            @assignedAssets
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4 col-lg-2">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <div class="text-muted small">
+                            Maintenance
+                        </div>
+
+                        <div class="fs-4 fw-bold text-danger">
+                            @maintenanceAssets
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4 col-lg-2">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <div class="text-muted small">
+                            Damaged
+                        </div>
+
+                        <div class="fs-4 fw-bold">
+                            @damagedAssets
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4 col-lg-2">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <div class="text-muted small">
+                            Retired
+                        </div>
+
+                        <div class="fs-4 fw-bold">
+                            @retiredAssets
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4 col-lg-2">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <div class="text-muted small">
+                            Lost
+                        </div>
+
+                        <div class="fs-4 fw-bold">
+                            @lostAssets
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSET TABLE -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex
+                        justify-content-between
+                        align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        <i class="bi bi-list-ul
+                                  text-primary me-2"></i>
+
+                        Asset Inventory
+
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+
+                        @totalAssets asset(s) available in the report.
+
+                    </p>
+
+                </div>
+
+
+                <span class="badge bg-primary">
+
+                    @totalAssets Assets
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (assets.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover
+                                  align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="px-3">
+                                    Asset Code
+                                </th>
+
+                                <th>
+                                    Name
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    Serial Number
+                                </th>
+
+                                <th>
+                                    Organisation
+                                </th>
+
+                                <th>
+                                    Department
+                                </th>
+
+                                <th>
+                                    Location
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var asset in assets)
+                            {
+                                <tr>
+
+                                    <!-- ASSET CODE -->
+
+                                    <td class="px-3">
+
+                                        <strong>
+                                            @asset.AssetCode
+                                        </strong>
+
+                                    </td>
+
+
+                                    <!-- NAME -->
+
+                                    <td>
+
+                                        <div class="fw-semibold">
+                                            @asset.Name
+                                        </div>
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            asset.Vendor))
+                                        {
+                                            <small class="text-muted">
+
+                                                Vendor:
+                                                @asset.Vendor
+
+                                            </small>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- CATEGORY -->
+
+                                    <td>
+
+                                        @(asset.Category?.Name ?? "-")
+
+                                    </td>
+
+
+                                    <!-- SERIAL NUMBER -->
+
+                                    <td>
+
+                                        @(string.IsNullOrWhiteSpace(
+                                            asset.SerialNumber)
+                                            ? "-"
+                                            : asset.SerialNumber)
+
+                                    </td>
+
+
+                                    <!-- ORGANISATION -->
+
+                                    <td>
+
+                                        @(asset.Organisation?.Name ?? "-")
+
+                                    </td>
+
+
+                                    <!-- DEPARTMENT -->
+
+                                    <td>
+
+                                        @(asset.Department?.Name ?? "-")
+
+                                    </td>
+
+
+                                    <!-- LOCATION -->
+
+                                    <td>
+
+                                        @(string.IsNullOrWhiteSpace(
+                                            asset.Location)
+                                            ? "-"
+                                            : asset.Location)
+
+                                    </td>
+
+
+                                    <!-- STATUS -->
+
+                                    <td>
+
+                                        @switch (asset.Status)
+                                        {
+                                            case "Available":
+
+                                                <span class="badge bg-success">
+
+                                                    <i class="bi bi-check-circle me-1"></i>
+                                                    Available
+
+                                                </span>
+
+                                                break;
+
+
+                                            case "Assigned":
+
+                                                <span class="badge
+                                                             bg-warning
+                                                             text-dark">
+
+                                                    <i class="bi bi-person-check me-1"></i>
+                                                    Assigned
+
+                                                </span>
+
+                                                break;
+
+
+                                            case "Under Maintenance":
+
+                                                <span class="badge bg-danger">
+
+                                                    <i class="bi bi-tools me-1"></i>
+                                                    Under Maintenance
+
+                                                </span>
+
+                                                break;
+
+
+                                            case "Damaged":
+
+                                                <span class="badge bg-danger">
+
+                                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                                    Damaged
+
+                                                </span>
+
+                                                break;
+
+
+                                            case "Retired":
+
+                                                <span class="badge bg-secondary">
+
+                                                    <i class="bi bi-archive me-1"></i>
+                                                    Retired
+
+                                                </span>
+
+                                                break;
+
+
+                                            case "Lost":
+
+                                                <span class="badge bg-dark">
+
+                                                    <i class="bi bi-question-circle me-1"></i>
+                                                    Lost
+
+                                                </span>
+
+                                                break;
+
+
+                                            default:
+
+                                                <span class="badge bg-secondary">
+                                                    @asset.Status
+                                                </span>
+
+                                                break;
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <!-- EMPTY STATE -->
+
+                <div class="text-center py-5 px-3">
+
+                    <i class="bi bi-box
+                              text-muted fs-1"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No Assets Found
+                    </h5>
+
+                    <p class="text-muted mb-3">
+
+                        There are currently no assets
+                        available to display.
+
+                    </p>
+
+
+                    <a asp-controller="Assets"
+                       asp-action="Index"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-box-seam me-1"></i>
+                        Go to Assets
+
+                    </a>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

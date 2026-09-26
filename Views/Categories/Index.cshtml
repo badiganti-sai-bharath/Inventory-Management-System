@@ -1,0 +1,492 @@
+@model IEnumerable<InventoryManagementSystem.Models.Category>
+
+@{
+    ViewData["Title"] = "Categories";
+
+    var categories = (Model ??
+        Enumerable.Empty<InventoryManagementSystem.Models.Category>())
+        .ToList();
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ========================================================= -->
+    <!-- PAGE HEADER -->
+    <!-- ========================================================= -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-tags me-2"></i>
+
+                Categories
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Manage organisational asset categories.
+
+            </p>
+
+        </div>
+
+
+        @if (User.HasClaim("Permission", "Category.Create"))
+        {
+            <a asp-controller="Categories"
+               asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="bi bi-plus-circle me-2"></i>
+
+                Add Category
+
+            </a>
+        }
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- SUCCESS MESSAGE -->
+    <!-- ========================================================= -->
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm"
+             role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ========================================================= -->
+    <!-- ERROR MESSAGE -->
+    <!-- ========================================================= -->
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ========================================================= -->
+    <!-- CATEGORY LIST -->
+    <!-- ========================================================= -->
+
+    <div class="card shadow-sm border-0">
+
+        <!-- CARD HEADER -->
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        <i class="bi bi-list-ul me-2"></i>
+
+                        Asset Categories
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        Total Categories:
+                        @categories.Count
+
+                    </small>
+
+                </div>
+
+
+                <div class="d-flex align-items-center">
+
+                    <i class="bi bi-briefcase me-2"></i>
+
+                    <span>
+
+                        Category Management
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ===================================================== -->
+        <!-- TABLE -->
+        <!-- ===================================================== -->
+
+        <div class="card-body p-0">
+
+            @if (categories.Any())
+            {
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="ps-4">
+                                    #
+                                </th>
+
+                                <th>
+                                    Category Name
+                                </th>
+
+                                <th>
+                                    Description
+                                </th>
+
+                                <th>
+                                    Created Date
+                                </th>
+
+                                <th class="text-center"
+                                    style="width:80px;">
+
+                                    Actions
+
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @{
+                                int serialNumber = 1;
+                            }
+
+
+                            @foreach (var category in categories)
+                            {
+
+                                <tr>
+
+                                    <!-- ================================================= -->
+                                    <!-- NUMBER -->
+                                    <!-- ================================================= -->
+
+                                    <td class="ps-4 fw-semibold text-muted">
+
+                                        @serialNumber
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- CATEGORY NAME -->
+                                    <!-- ================================================= -->
+
+                                    <td>
+
+                                        <div class="d-flex align-items-center">
+
+                                            <div class="rounded-circle
+                                                        bg-primary
+                                                        bg-opacity-10
+                                                        text-primary
+                                                        d-flex
+                                                        align-items-center
+                                                        justify-content-center
+                                                        me-3"
+                                                 style="width:48px;height:48px;">
+
+                                                <i class="bi bi-tag"></i>
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <div class="fw-semibold">
+
+                                                    @category.Name
+
+                                                </div>
+
+                                                <small class="text-muted">
+
+                                                    Category ID:
+                                                    @category.Id
+
+                                                </small>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- DESCRIPTION -->
+                                    <!-- ================================================= -->
+
+                                    <td>
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            category.Description))
+                                        {
+                                            <span>
+
+                                                @category.Description
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+
+                                                No description
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- CREATED DATE -->
+                                    <!-- ================================================= -->
+
+                                    <td>
+
+                                        @category.CreatedDate.ToString("dd MMM yyyy")
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- THREE-DOT ACTION MENU -->
+                                    <!-- ================================================= -->
+
+                                    <td class="text-center">
+
+                                        <div class="dropdown">
+
+                                            <button type="button"
+                                                    class="btn btn-outline-secondary btn-sm action-menu-btn"
+                                                    data-bs-toggle="dropdown"
+                                                    data-bs-boundary="viewport"
+                                                    aria-expanded="false"
+                                                    title="More actions">
+
+                                                <i class="bi bi-three-dots-vertical"></i>
+
+                                            </button>
+
+
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+
+                                                <!-- ===================================== -->
+                                                <!-- VIEW -->
+                                                <!-- ===================================== -->
+
+                                                @if (User.HasClaim(
+                                                    "Permission",
+                                                    "Category.View"))
+                                                {
+                                                    <li>
+
+                                                        <a asp-controller="Categories"
+                                                           asp-action="Details"
+                                                           asp-route-id="@category.Id"
+                                                           class="dropdown-item">
+
+                                                            <i class="bi bi-eye text-primary me-2"></i>
+
+                                                            View Details
+
+                                                        </a>
+
+                                                    </li>
+                                                }
+
+
+                                                <!-- ===================================== -->
+                                                <!-- EDIT -->
+                                                <!-- ===================================== -->
+
+                                                @if (User.HasClaim(
+                                                    "Permission",
+                                                    "Category.Edit"))
+                                                {
+                                                    <li>
+
+                                                        <a asp-controller="Categories"
+                                                           asp-action="Edit"
+                                                           asp-route-id="@category.Id"
+                                                           class="dropdown-item">
+
+                                                            <i class="bi bi-pencil-square text-warning me-2"></i>
+
+                                                            Edit Category
+
+                                                        </a>
+
+                                                    </li>
+                                                }
+
+
+                                                <!-- ===================================== -->
+                                                <!-- DIVIDER -->
+                                                <!-- ===================================== -->
+
+                                                @if (User.HasClaim(
+                                                    "Permission",
+                                                    "Category.Delete"))
+                                                {
+                                                    <li>
+
+                                                        <hr class="dropdown-divider" />
+
+                                                    </li>
+
+
+                                                    <!-- ================================= -->
+                                                    <!-- DELETE -->
+                                                    <!-- ================================= -->
+
+                                                    <li>
+
+                                                        <a asp-controller="Categories"
+                                                           asp-action="Delete"
+                                                           asp-route-id="@category.Id"
+                                                           class="dropdown-item text-danger"
+                                                           onclick="return confirm('Are you sure you want to delete this category?');">
+
+                                                            <i class="bi bi-trash3 me-2"></i>
+
+                                                            Delete Category
+
+                                                        </a>
+
+                                                    </li>
+                                                }
+
+                                            </ul>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+
+                                serialNumber++;
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            }
+            else
+            {
+
+                <!-- ================================================= -->
+                <!-- EMPTY STATE -->
+                <!-- ================================================= -->
+
+                <div class="text-center py-5">
+
+                    <div class="mb-3">
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    text-primary
+                                    d-inline-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:80px;height:80px;">
+
+                            <i class="bi bi-tags"
+                               style="font-size:2.5rem;">
+                            </i>
+
+                        </div>
+
+                    </div>
+
+
+                    <h5 class="fw-bold">
+
+                        No Categories Found
+
+                    </h5>
+
+
+                    <p class="text-muted mb-4">
+
+                        There are currently no asset categories.
+
+                    </p>
+
+
+                    @if (User.HasClaim(
+                        "Permission",
+                        "Category.Create"))
+                    {
+                        <a asp-controller="Categories"
+                           asp-action="Create"
+                           class="btn btn-primary">
+
+                            <i class="bi bi-plus-circle me-2"></i>
+
+                            Add Category
+
+                        </a>
+                    }
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</div>

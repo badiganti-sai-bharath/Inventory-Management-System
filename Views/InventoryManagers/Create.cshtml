@@ -1,0 +1,601 @@
+@{
+    ViewData["Title"] = "Create Inventory Executive";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ===================================================== -->
+    <!-- HEADER -->
+    <!-- ===================================================== -->
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                Create Inventory Executive
+            </h2>
+
+            <p class="text-muted mb-0">
+                Create an account for an Inventory Executive.
+            </p>
+        </div>
+
+        <div class="mt-3 mt-md-0">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+
+                Back to Inventory Executives
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- FORM CARD -->
+    <!-- ===================================================== -->
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-9 col-lg-10">
+
+            <div class="card border-0 shadow-sm">
+
+                <!-- CARD HEADER -->
+
+                <div class="card-header bg-white border-0 py-4">
+
+                    <div class="d-flex align-items-center">
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    p-3 me-3">
+
+                            <i class="bi bi-person-plus
+                                      text-primary fs-4">
+                            </i>
+
+                        </div>
+
+                        <div>
+
+                            <h5 class="fw-bold mb-1">
+                                Inventory Executive Details
+                            </h5>
+
+                            <p class="text-muted small mb-0">
+                                Enter the account information below.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CARD BODY -->
+
+                <div class="card-body p-4 p-md-5">
+
+                    <!-- VALIDATION SUMMARY -->
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger"
+                         role="alert">
+                    </div>
+
+
+                    <form asp-controller="InventoryManagers"
+                          asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+
+                        <!-- ================================================= -->
+                        <!-- PERSONAL INFORMATION -->
+                        <!-- ================================================= -->
+
+                        <h6 class="fw-bold mb-3">
+
+                            <i class="bi bi-person me-2"></i>
+
+                            Personal Information
+
+                        </h6>
+
+                        <hr class="mb-4" />
+
+
+                        <div class="row g-3">
+
+                            <!-- FIRST NAME -->
+
+                            <div class="col-md-6">
+
+                                <label for="firstName"
+                                       class="form-label fw-semibold">
+
+                                    First Name
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <input type="text"
+                                       id="firstName"
+                                       name="firstName"
+                                       value="@ViewBag.FirstName"
+                                       class="form-control"
+                                       placeholder="Enter first name"
+                                       autocomplete="given-name"
+                                       required />
+
+                                <span class="text-danger small"
+                                      data-valmsg-for="firstName">
+                                </span>
+
+                            </div>
+
+
+                            <!-- LAST NAME -->
+
+                            <div class="col-md-6">
+
+                                <label for="lastName"
+                                       class="form-label fw-semibold">
+
+                                    Last Name
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <input type="text"
+                                       id="lastName"
+                                       name="lastName"
+                                       value="@ViewBag.LastName"
+                                       class="form-control"
+                                       placeholder="Enter last name"
+                                       autocomplete="family-name"
+                                       required />
+
+                                <span class="text-danger small"
+                                      data-valmsg-for="lastName">
+                                </span>
+
+                            </div>
+
+
+                            <!-- EMAIL -->
+
+                            <div class="col-md-6">
+
+                                <label for="email"
+                                       class="form-label fw-semibold">
+
+                                    Email Address
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-envelope"></i>
+                                    </span>
+
+                                    <input type="email"
+                                           id="email"
+                                           name="email"
+                                           value="@ViewBag.Email"
+                                           class="form-control"
+                                           placeholder="Enter email address"
+                                           autocomplete="email"
+                                           required />
+
+                                </div>
+
+                                <span class="text-danger small"
+                                      data-valmsg-for="email">
+                                </span>
+
+                            </div>
+
+
+                            <!-- MOBILE -->
+
+                            <div class="col-md-6">
+
+                                <label for="mobileNumber"
+                                       class="form-label fw-semibold">
+
+                                    Mobile Number
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-phone"></i>
+                                    </span>
+
+                                    <input type="tel"
+                                           id="mobileNumber"
+                                           name="mobileNumber"
+                                           value="@ViewBag.MobileNumber"
+                                           class="form-control"
+                                           placeholder="Enter mobile number"
+                                           autocomplete="tel" />
+
+                                </div>
+
+                                <span class="text-muted small">
+                                    Optional
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- ORGANISATIONAL INFORMATION -->
+                        <!-- ================================================= -->
+
+                        <h6 class="fw-bold mb-3 mt-5">
+
+                            <i class="bi bi-building me-2"></i>
+
+                            Organisational Information
+
+                        </h6>
+
+                        <hr class="mb-4" />
+
+
+                        <div class="row g-3">
+
+                            <!-- USERNAME -->
+
+                            <div class="col-md-6">
+
+                                <label for="username"
+                                       class="form-label fw-semibold">
+
+                                    Username
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person-circle"></i>
+                                    </span>
+
+                                    <input type="text"
+                                           id="username"
+                                           name="username"
+                                           value="@ViewBag.Username"
+                                           class="form-control"
+                                           placeholder="Enter username"
+                                           autocomplete="username"
+                                           required />
+
+                                </div>
+
+                                <span class="text-danger small"
+                                      data-valmsg-for="username">
+                                </span>
+
+                            </div>
+
+
+                            <!-- DEPARTMENT -->
+
+                            <div class="col-md-6">
+
+                                <label for="department"
+                                       class="form-label fw-semibold">
+
+                                    Department
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-diagram-3"></i>
+                                    </span>
+
+                                    <input type="text"
+                                           id="department"
+                                           name="department"
+                                           value="@ViewBag.Department"
+                                           class="form-control"
+                                           placeholder="Enter department" />
+
+                                </div>
+
+                                <span class="text-muted small">
+                                    Leave blank to use General
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- LOGIN CREDENTIALS -->
+                        <!-- ================================================= -->
+
+                        <h6 class="fw-bold mb-3 mt-5">
+
+                            <i class="bi bi-shield-lock me-2"></i>
+
+                            Login Credentials
+
+                        </h6>
+
+                        <hr class="mb-4" />
+
+
+                        <div class="row g-3">
+
+                            <!-- PASSWORD -->
+
+                            <div class="col-md-6">
+
+                                <label for="password"
+                                       class="form-label fw-semibold">
+
+                                    Password
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-lock"></i>
+                                    </span>
+
+                                    <input type="password"
+                                           id="password"
+                                           name="password"
+                                           class="form-control"
+                                           placeholder="Create password"
+                                           autocomplete="new-password"
+                                           required />
+
+                                    <button type="button"
+                                            class="btn btn-outline-secondary"
+                                            onclick="togglePassword('password', this)">
+
+                                        <i class="bi bi-eye"></i>
+
+                                    </button>
+
+                                </div>
+
+                                <div class="form-text">
+                                    Password must contain at least 8 characters.
+                                </div>
+
+                                <span class="text-danger small"
+                                      data-valmsg-for="password">
+                                </span>
+
+                            </div>
+
+
+                            <!-- CONFIRM PASSWORD -->
+
+                            <div class="col-md-6">
+
+                                <label for="confirmPassword"
+                                       class="form-label fw-semibold">
+
+                                    Confirm Password
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-lock-fill"></i>
+                                    </span>
+
+                                    <input type="password"
+                                           id="confirmPassword"
+                                           name="confirmPassword"
+                                           class="form-control"
+                                           placeholder="Confirm password"
+                                           autocomplete="new-password"
+                                           required />
+
+                                    <button type="button"
+                                            class="btn btn-outline-secondary"
+                                            onclick="togglePassword('confirmPassword', this)">
+
+                                        <i class="bi bi-eye"></i>
+
+                                    </button>
+
+                                </div>
+
+                                <span class="text-danger small"
+                                      data-valmsg-for="confirmPassword">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- ACCOUNT INFORMATION -->
+                        <!-- ================================================= -->
+
+                        <div class="alert alert-info mt-4">
+
+                            <div class="d-flex align-items-start">
+
+                                <i class="bi bi-info-circle fs-5 me-2"></i>
+
+                                <div>
+
+                                    <strong>Account Type</strong>
+
+                                    <p class="mb-0 mt-1 small">
+
+                                        This account will automatically be
+                                        created as an
+                                        <strong>Inventory Executive</strong>.
+                                        The user will receive the permissions
+                                        assigned to the Inventory Executive
+                                        role.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- ACTION BUTTONS -->
+                        <!-- ================================================= -->
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-x-lg me-1"></i>
+
+                                Cancel
+
+                            </a>
+
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-person-plus me-2"></i>
+
+                                Create Inventory Executive
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        function togglePassword(inputId, button) {
+
+            const input =
+                document.getElementById(inputId);
+
+            const icon =
+                button.querySelector("i");
+
+            if (input.type === "password") {
+
+                input.type = "text";
+
+                icon.classList.remove("bi-eye");
+
+                icon.classList.add("bi-eye-slash");
+
+            }
+            else {
+
+                input.type = "password";
+
+                icon.classList.remove("bi-eye-slash");
+
+                icon.classList.add("bi-eye");
+
+            }
+        }
+
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                const form =
+                    document.querySelector("form");
+
+                if (!form) {
+                    return;
+                }
+
+
+                form.addEventListener(
+                    "submit",
+                    function (event) {
+
+                        const password =
+                            document.getElementById("password").value;
+
+                        const confirmPassword =
+                            document.getElementById("confirmPassword").value;
+
+
+                        if (password.length < 8) {
+
+                            event.preventDefault();
+
+                            alert(
+                                "Password must contain at least 8 characters."
+                            );
+
+                            return;
+                        }
+
+
+                        if (password !== confirmPassword) {
+
+                            event.preventDefault();
+
+                            alert(
+                                "Passwords do not match."
+                            );
+
+                            return;
+                        }
+
+                    });
+            });
+
+    </script>
+}

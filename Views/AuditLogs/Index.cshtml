@@ -1,0 +1,638 @@
+@model IEnumerable<InventoryManagementSystem.Models.AuditLog>
+
+@{
+    ViewData["Title"] = "Audit Trail";
+
+    var logs = Model?.ToList()
+        ?? new List<InventoryManagementSystem.Models.AuditLog>();
+
+    var totalLogs = logs.Count;
+    var createdCount = logs.Count(x => x.Action == "Created");
+    var updatedCount = logs.Count(x => x.Action == "Updated");
+    var deletedCount = logs.Count(x => x.Action == "Deleted");
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ========================================= -->
+    <!-- PAGE HEADER -->
+    <!-- ========================================= -->
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <div class="d-flex align-items-center gap-2">
+
+                <h2 class="fw-bold mb-1">
+
+                    <i class="bi bi-clock-history text-primary me-2"></i>
+
+                    Audit Trail
+
+                </h2>
+
+                <span class="badge bg-primary rounded-pill">
+                    @totalLogs Records
+                </span>
+
+            </div>
+
+            <p class="text-muted mb-0">
+                Track important organisational asset and inventory activities.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- SUMMARY CARDS -->
+    <!-- ========================================= -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- TOTAL ACTIVITIES -->
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body d-flex align-items-center">
+
+                    <div class="rounded-circle
+                                bg-primary
+                                bg-opacity-10
+                                p-3 me-3">
+
+                        <i class="bi bi-list-check text-primary fs-4"></i>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Total Activities
+                        </small>
+
+                        <h4 class="fw-bold mb-0">
+                            @totalLogs
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CREATED -->
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body d-flex align-items-center">
+
+                    <div class="rounded-circle
+                                bg-success
+                                bg-opacity-10
+                                p-3 me-3">
+
+                        <i class="bi bi-plus-circle-fill text-success fs-4"></i>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Created
+                        </small>
+
+                        <h4 class="fw-bold mb-0 text-success">
+                            @createdCount
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- UPDATED -->
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body d-flex align-items-center">
+
+                    <div class="rounded-circle
+                                bg-warning
+                                bg-opacity-10
+                                p-3 me-3">
+
+                        <i class="bi bi-pencil-square text-warning fs-4"></i>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Updated
+                        </small>
+
+                        <h4 class="fw-bold mb-0 text-warning">
+                            @updatedCount
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- DELETED -->
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body d-flex align-items-center">
+
+                    <div class="rounded-circle
+                                bg-danger
+                                bg-opacity-10
+                                p-3 me-3">
+
+                        <i class="bi bi-trash-fill text-danger fs-4"></i>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Deleted
+                        </small>
+
+                        <h4 class="fw-bold mb-0 text-danger">
+                            @deletedCount
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- FILTER -->
+    <!-- ========================================= -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white border-0 py-3">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-funnel text-primary me-2"></i>
+
+                Filter Activity
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <form asp-action="Index" method="get">
+
+                <div class="row g-3">
+
+                    <!-- SEARCH -->
+
+                    <div class="col-lg-5 col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Search
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text bg-white">
+
+                                <i class="bi bi-search"></i>
+
+                            </span>
+
+                            <input type="text"
+                                   name="search"
+                                   value="@ViewBag.Search"
+                                   class="form-control"
+                                   placeholder="Search entity, description or user..." />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACTION -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Action
+                        </label>
+
+                        <select name="action" class="form-select">
+
+                            <option value="">
+                                All Actions
+                            </option>
+
+                            @if (ViewBag.Action == "Created")
+                            {
+                                <option value="Created" selected>
+                                    Created
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Created">
+                                    Created
+                                </option>
+                            }
+
+                            @if (ViewBag.Action == "Updated")
+                            {
+                                <option value="Updated" selected>
+                                    Updated
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Updated">
+                                    Updated
+                                </option>
+                            }
+
+                            @if (ViewBag.Action == "Deleted")
+                            {
+                                <option value="Deleted" selected>
+                                    Deleted
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Deleted">
+                                    Deleted
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- BUTTONS -->
+
+                    <div class="col-lg-3 col-md-12 d-flex align-items-end gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-search me-1"></i>
+
+                            Search
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-x-circle me-1"></i>
+
+                            Clear
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- AUDIT TABLE -->
+    <!-- ========================================= -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 py-3">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        <i class="bi bi-activity text-primary me-2"></i>
+
+                        Activity History
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        System activity records are shown from newest to oldest.
+
+                    </small>
+
+                </div>
+
+                <span class="badge bg-light text-dark border">
+
+                    @totalLogs record@(totalLogs == 1 ? "" : "s")
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (logs.Any())
+            {
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="px-4">
+                                    Action
+                                </th>
+
+                                <th>
+                                    Entity
+                                </th>
+
+                                <th>
+                                    User
+                                </th>
+
+                                <th>
+                                    Description
+                                </th>
+
+                                <th>
+                                    Date & Time
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var log in logs)
+                            {
+
+                                string iconClass = "bi-info-circle-fill";
+                                string badgeClass = "bg-secondary";
+
+                                if (log.Action == "Created")
+                                {
+                                    iconClass = "bi-plus-circle-fill";
+                                    badgeClass = "bg-success";
+                                }
+                                else if (log.Action == "Updated")
+                                {
+                                    iconClass = "bi-pencil-square";
+                                    badgeClass = "bg-primary";
+                                }
+                                else if (log.Action == "Deleted")
+                                {
+                                    iconClass = "bi-trash-fill";
+                                    badgeClass = "bg-danger";
+                                }
+
+                                <tr>
+
+                                    <!-- ACTION -->
+
+                                    <td class="px-4">
+
+                                        <span class="badge @badgeClass
+                                                     d-inline-flex
+                                                     align-items-center
+                                                     gap-1">
+
+                                            <i class="bi @iconClass"></i>
+
+                                            @log.Action
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- ENTITY -->
+
+                                    <td>
+
+                                        <div class="fw-semibold">
+
+                                            @log.EntityName
+
+                                        </div>
+
+                                        @if (log.EntityId.HasValue)
+                                        {
+                                            <small class="text-muted">
+
+                                                ID: @log.EntityId
+
+                                            </small>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- USER -->
+
+                                    <td>
+
+                                        @if (log.User != null)
+                                        {
+
+                                            <div class="d-flex align-items-center">
+
+                                                <div class="rounded-circle
+                                                            bg-primary
+                                                            bg-opacity-10
+                                                            text-primary
+                                                            d-flex
+                                                            align-items-center
+                                                            justify-content-center
+                                                            me-2"
+                                                     style="width:36px;height:36px;">
+
+                                                    @if (!string.IsNullOrWhiteSpace(log.User.FirstName))
+                                                    {
+                                                        @log.User.FirstName.Substring(0, 1).ToUpper()
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>?</span>
+                                                    }
+
+                                                </div>
+
+                                                <div>
+
+                                                    <div class="fw-semibold">
+
+                                                        @log.User.FirstName
+                                                        @log.User.LastName
+
+                                                    </div>
+
+                                                    <small class="text-muted">
+
+                                                        @log.User.Username
+
+                                                    </small>
+
+                                                </div>
+
+                                            </div>
+
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted">
+
+                                                <i class="bi bi-gear-fill me-1"></i>
+
+                                                System
+
+                                            </span>
+
+                                        }
+
+                                    </td>
+
+
+                                    <!-- DESCRIPTION -->
+
+                                    <td>
+
+                                        <div style="min-width:220px;max-width:450px;">
+
+                                            @log.Description
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <!-- DATE -->
+
+                                    <td>
+
+                                        <div class="fw-semibold">
+
+                                            @log.CreatedDate.ToString("dd MMM yyyy")
+
+                                        </div>
+
+                                        <small class="text-muted">
+
+                                            @log.CreatedDate.ToString("hh:mm tt")
+
+                                        </small>
+
+                                    </td>
+
+                                </tr>
+
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            }
+            else
+            {
+
+                <!-- ========================================= -->
+                <!-- EMPTY STATE -->
+                <!-- ========================================= -->
+
+                <div class="text-center py-5">
+
+                    <div class="rounded-circle
+                                bg-primary
+                                bg-opacity-10
+                                d-inline-flex
+                                align-items-center
+                                justify-content-center mb-3"
+                         style="width:90px;height:90px;">
+
+                        <i class="bi bi-clock-history text-primary"
+                           style="font-size:3rem;">
+                        </i>
+
+                    </div>
+
+                    <h5 class="fw-bold">
+                        No Audit Records Found
+                    </h5>
+
+                    <p class="text-muted mb-0">
+
+                        Asset creation, updates and deletions
+                        will appear here.
+
+                    </p>
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</div>

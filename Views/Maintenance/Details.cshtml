@@ -1,0 +1,450 @@
+@model InventoryManagementSystem.Models.Maintenance
+
+@{
+    ViewData["Title"] = "Maintenance Details";
+
+    var assetName = Model.Asset?.Name ?? "N/A";
+    var assetCode = Model.Asset?.AssetCode ?? "N/A";
+
+    var canEdit = User.HasClaim("Permission", "Maintenance.Edit");
+    var canDelete = User.HasClaim("Permission", "Maintenance.Delete");
+
+    var statusClass = Model.Status switch
+    {
+        "Scheduled" => "bg-primary",
+        "In Progress" => "bg-warning text-dark",
+        "Completed" => "bg-success",
+        "Cancelled" => "bg-secondary",
+        _ => "bg-dark"
+    };
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-tools text-primary me-2"></i>
+                Maintenance Details
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Complete maintenance information.
+            </p>
+        </div>
+
+
+        <div class="d-flex gap-2">
+
+            @if (canEdit)
+            {
+                <a asp-controller="Maintenance"
+                   asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-pencil me-1"></i>
+                    Edit
+
+                </a>
+            }
+
+            <a asp-controller="Maintenance"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-primary text-white py-3">
+
+            <h5 class="mb-0">
+
+                <i class="bi bi-info-circle me-2"></i>
+                Maintenance Information
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <!-- ASSET INFORMATION -->
+            <div class="mb-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-box-seam text-primary me-2"></i>
+                    Asset Information
+
+                </h5>
+
+                <div class="row g-4">
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Asset Code
+                        </div>
+
+                        <div class="fw-bold">
+                            @assetCode
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Asset Name
+                        </div>
+
+                        <div class="fw-bold">
+                            @assetName
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Category
+                        </div>
+
+                        <div>
+                            @(Model.Asset?.Category?.Name ?? "N/A")
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Location
+                        </div>
+
+                        <div>
+                            @(Model.Asset?.Location ?? "N/A")
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Department
+                        </div>
+
+                        <div>
+                            @(Model.Asset?.Department?.Name ?? "N/A")
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Organisation
+                        </div>
+
+                        <div>
+                            @(Model.Asset?.Organisation?.Name ?? "N/A")
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr />
+
+
+            <!-- MAINTENANCE INFORMATION -->
+            <div class="my-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-wrench-adjustable text-primary me-2"></i>
+                    Maintenance Information
+
+                </h5>
+
+                <div class="row g-4">
+
+                    <!-- TYPE -->
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Maintenance Type
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Model.MaintenanceType
+                        </div>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+                    <div class="col-md-4">
+
+                        <div class="text-muted small mb-1">
+                            Status
+                        </div>
+
+                        <span class="badge @statusClass">
+                            @Model.Status
+                        </span>
+
+                    </div>
+
+
+                    <!-- TECHNICIAN -->
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Technician
+                        </div>
+
+                        <div class="fw-semibold">
+
+                            @(string.IsNullOrWhiteSpace(Model.Technician)
+                                ? "Not assigned"
+                                : Model.Technician)
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr />
+
+
+            <!-- DATES -->
+            <div class="my-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-calendar-event text-primary me-2"></i>
+                    Maintenance Timeline
+
+                </h5>
+
+                <div class="row g-4">
+
+                    <!-- SCHEDULED -->
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Scheduled Date
+                        </div>
+
+                        <div class="fw-semibold">
+
+                            @Model.ScheduledDate.ToString(
+                                "dd-MM-yyyy HH:mm")
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- START -->
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Start Date
+                        </div>
+
+                        <div class="fw-semibold">
+
+                            @(Model.StartDate.HasValue
+                                ? Model.StartDate.Value.ToString(
+                                    "dd-MM-yyyy HH:mm")
+                                : "Not started")
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- COMPLETION -->
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Completion Date
+                        </div>
+
+                        <div class="fw-semibold">
+
+                            @(Model.CompletionDate.HasValue
+                                ? Model.CompletionDate.Value.ToString(
+                                    "dd-MM-yyyy HH:mm")
+                                : "Not completed")
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr />
+
+
+            <!-- COST -->
+            <div class="my-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-currency-rupee text-primary me-2"></i>
+                    Cost Information
+
+                </h5>
+
+                <div class="row">
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Maintenance Cost
+                        </div>
+
+                        <div class="fs-5 fw-bold">
+
+                            @(Model.Cost.HasValue
+                                ? "₹" + Model.Cost.Value.ToString("N2")
+                                : "Not specified")
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr />
+
+
+            <!-- DESCRIPTION -->
+            <div class="my-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-file-text text-primary me-2"></i>
+                    Description
+
+                </h5>
+
+                <div class="bg-light border rounded p-3">
+
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "No description provided."
+                        : Model.Description)
+
+                </div>
+
+            </div>
+
+
+            <!-- REMARKS -->
+            <div class="my-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-chat-left-text text-primary me-2"></i>
+                    Remarks
+
+                </h5>
+
+                <div class="bg-light border rounded p-3">
+
+                    @(string.IsNullOrWhiteSpace(Model.Remarks)
+                        ? "No remarks."
+                        : Model.Remarks)
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+
+                <a asp-controller="Maintenance"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Maintenance
+
+                </a>
+
+
+                <div class="d-flex gap-2">
+
+                    @if (canEdit)
+                    {
+                        <a asp-controller="Maintenance"
+                           asp-action="Edit"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-primary">
+
+                            <i class="bi bi-pencil me-1"></i>
+                            Edit
+
+                        </a>
+                    }
+
+                    @if (canDelete)
+                    {
+                        <a asp-controller="Maintenance"
+                           asp-action="Delete"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-outline-danger">
+
+                            <i class="bi bi-trash me-1"></i>
+                            Delete
+
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

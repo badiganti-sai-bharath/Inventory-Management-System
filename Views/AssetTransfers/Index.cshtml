@@ -1,0 +1,424 @@
+@model IEnumerable<InventoryManagementSystem.Models.AssetTransfer>
+
+@{
+    ViewData["Title"] = "Asset Transfers";
+
+    bool canView = User.HasClaim(
+        "Permission",
+        "Transfer.View");
+
+    bool canCreate = User.HasClaim(
+        "Permission",
+        "Transfer.Create");
+
+    bool isAssetManager = User.IsInRole("Asset Manager");
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-arrow-left-right text-primary me-2"></i>
+                Asset Transfers
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                View and manage asset transfer history.
+            </p>
+        </div>
+
+
+        @if (canCreate)
+        {
+            <a asp-controller="AssetTransfers"
+               asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="bi bi-arrow-left-right me-1"></i>
+                Transfer Asset
+
+            </a>
+        }
+
+    </div>
+
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- SEARCH -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-search text-primary me-2"></i>
+                Search Transfers
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <form asp-controller="AssetTransfers"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- SEARCH BOX -->
+                    <div class="col-md-8">
+
+                        <label class="form-label fw-semibold">
+                            Search
+                        </label>
+
+                        <input type="text"
+                               name="search"
+                               value="@ViewBag.Search"
+                               class="form-control"
+                               placeholder="Search asset, source user or destination user..." />
+
+                    </div>
+
+
+                    <!-- SEARCH BUTTON -->
+                    <div class="col-md-4 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-search me-1"></i>
+                            Search
+
+                        </button>
+
+
+                        <a asp-controller="AssetTransfers"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-x-circle me-1"></i>
+                            Clear
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSFER RECORDS -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="fw-bold mb-0">
+
+                    <i class="bi bi-clock-history text-primary me-2"></i>
+                    Transfer History
+
+                </h5>
+
+
+                @if (Model.Any())
+                {
+                    <span class="badge bg-primary">
+                        @Model.Count() Records
+                    </span>
+                }
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (!Model.Any())
+            {
+                <!-- EMPTY STATE -->
+                <div class="text-center py-5">
+
+                    <i class="bi bi-arrow-left-right fs-1 text-muted"></i>
+
+                    <h5 class="mt-3">
+                        No transfer records found
+                    </h5>
+
+                    <p class="text-muted mb-3">
+                        No asset transfers match your search criteria.
+                    </p>
+
+                    @if (canCreate)
+                    {
+                        <a asp-controller="AssetTransfers"
+                           asp-action="Create"
+                           class="btn btn-primary">
+
+                            <i class="bi bi-arrow-left-right me-1"></i>
+                            Transfer First Asset
+
+                        </a>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th>Asset</th>
+
+                                <th>From User</th>
+
+                                <th>To User</th>
+
+                                <th>Transferred By</th>
+
+                                <th>Transfer Date</th>
+
+                                <th class="text-end">
+                                    Actions
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    <!-- ASSET -->
+                                    <td>
+
+                                        @if (item.Asset != null)
+                                        {
+                                            <div class="fw-semibold">
+                                                @item.Asset.AssetCode
+                                            </div>
+
+                                            <small class="text-muted">
+                                                @item.Asset.Name
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Asset unavailable
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- FROM USER -->
+                                    <td>
+
+                                        @if (item.FromUser != null)
+                                        {
+                                            <div class="fw-semibold">
+
+                                                @item.FromUser.FirstName
+                                                @item.FromUser.LastName
+
+                                            </div>
+
+                                            <small class="text-muted">
+                                                @item.FromUser.Email
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                N/A
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- TO USER -->
+                                    <td>
+
+                                        @if (item.ToUser != null)
+                                        {
+                                            <div class="fw-semibold">
+
+                                                @item.ToUser.FirstName
+                                                @item.ToUser.LastName
+
+                                            </div>
+
+                                            <small class="text-muted">
+                                                @item.ToUser.Email
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                N/A
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- TRANSFERRED BY -->
+                                    <td>
+
+                                        @if (item.TransferredByUser != null)
+                                        {
+                                            <div class="fw-semibold">
+
+                                                @item.TransferredByUser.FirstName
+                                                @item.TransferredByUser.LastName
+
+                                            </div>
+
+                                            <small class="text-muted">
+                                                @item.TransferredByUser.Email
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                N/A
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- TRANSFER DATE -->
+                                    <td>
+
+                                        <div class="fw-semibold">
+
+                                            @item.TransferDate.ToString(
+                                                "dd MMM yyyy")
+
+                                        </div>
+
+                                        <small class="text-muted">
+
+                                            @item.TransferDate.ToString(
+                                                "hh:mm tt")
+
+                                        </small>
+
+                                    </td>
+
+
+                                    <!-- ACTIONS -->
+                                    <td class="text-end">
+
+                                        <div class="d-flex justify-content-end gap-1">
+
+                                            @if (canView)
+                                            {
+                                                <a asp-controller="AssetTransfers"
+                                                   asp-action="Details"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-info"
+                                                   title="View Details">
+
+                                                    <i class="bi bi-eye"></i>
+
+                                                </a>
+                                            }
+
+
+                                            @if (isAssetManager)
+                                            {
+                                                <a asp-controller="AssetTransfers"
+                                                   asp-action="Delete"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-danger"
+                                                   title="Delete Transfer History">
+
+                                                    <i class="bi bi-trash"></i>
+
+                                                </a>
+                                            }
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,356 @@
+@model InventoryManagementSystem.Models.Department
+
+@{
+    ViewData["Title"] = "Department Details";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-diagram-3 text-primary me-2"></i>
+                @Model.Name
+            </h2>
+
+            <p class="text-muted mb-0">
+                Department details and associated resources.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            @if (User.HasClaim("Permission", "Department.Edit"))
+            {
+                <a asp-controller="Departments"
+                   asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-pencil me-1"></i>
+                    Edit
+
+                </a>
+            }
+
+            <a asp-controller="Departments"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Departments
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- INFORMATION + COUNTS -->
+    <div class="row g-4">
+
+        <!-- DEPARTMENT INFORMATION -->
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Department Information
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <dl class="row mb-0">
+
+                        <!-- DEPARTMENT -->
+                        <dt class="col-sm-5 text-muted">
+                            Department
+                        </dt>
+
+                        <dd class="col-sm-7 fw-semibold">
+                            @Model.Name
+                        </dd>
+
+
+                        <!-- ORGANISATION -->
+                        <dt class="col-sm-5 text-muted">
+                            Organisation
+                        </dt>
+
+                        <dd class="col-sm-7">
+                            @(Model.Organisation?.Name ?? "Not assigned")
+                        </dd>
+
+
+                        <!-- STATUS -->
+                        <dt class="col-sm-5 text-muted">
+                            Status
+                        </dt>
+
+                        <dd class="col-sm-7">
+
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    Inactive
+                                </span>
+                            }
+
+                        </dd>
+
+
+                        <!-- CREATED DATE -->
+                        <dt class="col-sm-5 text-muted">
+                            Created
+                        </dt>
+
+                        <dd class="col-sm-7">
+                            @Model.CreatedDate.ToString("dd MMM yyyy, hh:mm tt")
+                        </dd>
+
+
+                        <!-- DEPARTMENT ID -->
+                        <dt class="col-sm-5 text-muted">
+                            Department ID
+                        </dt>
+
+                        <dd class="col-sm-7">
+                            #@Model.Id
+                        </dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SUMMARY CARDS -->
+        <div class="col-lg-6">
+
+            <div class="row g-4">
+
+                <!-- USERS -->
+                <div class="col-md-6">
+
+                    <div class="card shadow-sm border-0 h-100 text-center">
+
+                        <div class="card-body py-4">
+
+                            <i class="bi bi-people fs-1 text-info"></i>
+
+                            <h2 class="fw-bold mt-2 mb-1">
+                                @(Model.Users?.Count ?? 0)
+                            </h2>
+
+                            <p class="text-muted mb-0">
+                                Users
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ASSETS -->
+                <div class="col-md-6">
+
+                    <div class="card shadow-sm border-0 h-100 text-center">
+
+                        <div class="card-body py-4">
+
+                            <i class="bi bi-box-seam fs-1 text-primary"></i>
+
+                            <h2 class="fw-bold mt-2 mb-1">
+                                @(Model.Assets?.Count ?? 0)
+                            </h2>
+
+                            <p class="text-muted mb-0">
+                                Assets
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DEPARTMENT ASSETS -->
+    <div class="card shadow-sm border-0 mt-4">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="fw-bold mb-0">
+
+                    <i class="bi bi-box-seam text-primary me-2"></i>
+                    Department Assets
+
+                </h5>
+
+                @if (Model.Assets != null && Model.Assets.Any())
+                {
+                    <span class="badge bg-primary">
+                        @Model.Assets.Count Asset@(Model.Assets.Count == 1 ? "" : "s")
+                    </span>
+                }
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (Model.Assets != null && Model.Assets.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th>Asset Code</th>
+
+                                <th>Name</th>
+
+                                <th>Category</th>
+
+                                <th>Location</th>
+
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var asset in Model.Assets)
+                            {
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        @asset.AssetCode
+                                    </td>
+
+                                    <td>
+                                        @asset.Name
+                                    </td>
+
+                                    <td>
+                                        @(asset.Category?.Name ?? "—")
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(asset.Location)
+                                            ? "—"
+                                            : asset.Location)
+                                    </td>
+
+                                    <td>
+
+                                        @switch (asset.Status)
+                                        {
+                                            case "Available":
+                                                <span class="badge bg-success">
+                                                    Available
+                                                </span>
+                                                break;
+
+                                            case "Assigned":
+                                                <span class="badge bg-primary">
+                                                    Assigned
+                                                </span>
+                                                break;
+
+                                            case "Under Maintenance":
+                                                <span class="badge bg-warning text-dark">
+                                                    Under Maintenance
+                                                </span>
+                                                break;
+
+                                            case "Damaged":
+                                                <span class="badge bg-danger">
+                                                    Damaged
+                                                </span>
+                                                break;
+
+                                            case "Retired":
+                                                <span class="badge bg-secondary">
+                                                    Retired
+                                                </span>
+                                                break;
+
+                                            case "Lost":
+                                                <span class="badge bg-dark">
+                                                    Lost
+                                                </span>
+                                                break;
+
+                                            default:
+                                                <span class="badge bg-secondary">
+                                                    @asset.Status
+                                                </span>
+                                                break;
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+
+                    <i class="bi bi-box fs-1"></i>
+
+                    <p class="mb-0 mt-3">
+                        No assets assigned to this department.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

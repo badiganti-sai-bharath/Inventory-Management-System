@@ -1,0 +1,533 @@
+@model IEnumerable<InventoryManagementSystem.Models.Maintenance>
+
+@{
+    ViewData["Title"] = "Maintenance";
+
+    var canView = User.HasClaim("Permission", "Maintenance.View");
+    var canCreate = User.HasClaim("Permission", "Maintenance.Create");
+    var canEdit = User.HasClaim("Permission", "Maintenance.Edit");
+    var canDelete = User.HasClaim("Permission", "Maintenance.Delete");
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-tools text-primary me-2"></i>
+                Maintenance
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Schedule and manage asset maintenance.
+            </p>
+        </div>
+
+        @if (canCreate)
+        {
+            <a asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="bi bi-plus-circle me-1"></i>
+                Schedule Maintenance
+
+            </a>
+        }
+
+    </div>
+
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- SEARCH / FILTER -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form asp-action="Index"
+                  method="get"
+                  class="row g-3">
+
+                <div class="col-lg-6">
+
+                    <label class="form-label fw-semibold">
+                        Search
+                    </label>
+
+                    <input type="text"
+                           name="search"
+                           value="@ViewBag.Search"
+                           class="form-control"
+                           placeholder="Search asset, maintenance type or technician..." />
+
+                </div>
+
+
+                <div class="col-lg-3">
+
+                    <label class="form-label fw-semibold">
+                        Status
+                    </label>
+
+                    <select name="status"
+                            class="form-select">
+
+                        <option value="">
+                            All Statuses
+                        </option>
+
+                        <option value="Scheduled"
+                                selected="@(ViewBag.Status == "Scheduled")">
+                            Scheduled
+                        </option>
+
+                        <option value="In Progress"
+                                selected="@(ViewBag.Status == "In Progress")">
+                            In Progress
+                        </option>
+
+                        <option value="Completed"
+                                selected="@(ViewBag.Status == "Completed")">
+                            Completed
+                        </option>
+
+                        <option value="Cancelled"
+                                selected="@(ViewBag.Status == "Cancelled")">
+                            Cancelled
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-3 d-flex align-items-end gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-search me-1"></i>
+                        Search
+
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Clear
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAINTENANCE TABLE -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="fw-bold mb-0">
+
+                    <i class="bi bi-wrench-adjustable text-primary me-2"></i>
+                    Maintenance Records
+
+                </h5>
+
+                <span class="badge bg-light text-dark border">
+                    @Model.Count() Record(s)
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th class="px-3">
+                                Asset
+                            </th>
+
+                            <th>
+                                Type
+                            </th>
+
+                            <th>
+                                Scheduled Date
+                            </th>
+
+                            <th>
+                                Technician
+                            </th>
+
+                            <th>
+                                Cost
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th class="text-end px-3">
+                                Actions
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+
+                                <td colspan="7"
+                                    class="text-center py-5">
+
+                                    <div class="text-muted">
+
+                                        <i class="bi bi-tools fs-1 d-block mb-3"></i>
+
+                                        <h6 class="fw-bold">
+                                            No maintenance records found
+                                        </h6>
+
+                                        <p class="mb-0">
+                                            There are no maintenance records
+                                            matching your search criteria.
+                                        </p>
+
+                                        @if (canCreate)
+                                        {
+                                            <a asp-action="Create"
+                                               class="btn btn-primary btn-sm mt-3">
+
+                                                <i class="bi bi-plus-circle me-1"></i>
+                                                Schedule Maintenance
+
+                                            </a>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    <!-- ASSET -->
+                                    <td class="px-3">
+
+                                        <strong>
+                                            @(item.Asset?.AssetCode ?? "N/A")
+                                        </strong>
+
+                                        <br />
+
+                                        <small class="text-muted">
+                                            @(item.Asset?.Name ?? "Unknown Asset")
+                                        </small>
+
+                                    </td>
+
+
+                                    <!-- TYPE -->
+                                    <td>
+
+                                        <span class="fw-semibold">
+                                            @item.MaintenanceType
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- DATE -->
+                                    <td>
+
+                                        <span>
+                                            @item.ScheduledDate.ToString(
+                                                "dd-MM-yyyy")
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- TECHNICIAN -->
+                                    <td>
+
+                                        @(string.IsNullOrWhiteSpace(item.Technician)
+                                            ? "Not assigned"
+                                            : item.Technician)
+
+                                    </td>
+
+
+                                    <!-- COST -->
+                                    <td>
+
+                                        @(item.Cost.HasValue
+                                            ? "₹" + item.Cost.Value.ToString("N2")
+                                            : "-")
+
+                                    </td>
+
+
+                                    <!-- STATUS -->
+                                    <td>
+
+                                        @if (item.Status == "Scheduled")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Scheduled
+                                            </span>
+                                        }
+                                        else if (item.Status == "In Progress")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                In Progress
+                                            </span>
+                                        }
+                                        else if (item.Status == "Completed")
+                                        {
+                                            <span class="badge bg-success">
+                                                Completed
+                                            </span>
+                                        }
+                                        else if (item.Status == "Cancelled")
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Cancelled
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-dark">
+                                                @item.Status
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ACTIONS -->
+                                    <td class="text-end px-3">
+
+                                        <div class="d-flex gap-1 justify-content-end flex-wrap">
+
+                                            @if (canView)
+                                            {
+                                                <a asp-action="Details"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-primary"
+                                                   title="View Details">
+
+                                                    <i class="bi bi-eye"></i>
+                                                    <span class="d-none d-lg-inline">
+                                                        Details
+                                                    </span>
+
+                                                </a>
+                                            }
+
+
+                                            @if (canEdit)
+                                            {
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-secondary"
+                                                   title="Edit Maintenance">
+
+                                                    <i class="bi bi-pencil"></i>
+                                                    <span class="d-none d-lg-inline">
+                                                        Edit
+                                                    </span>
+
+                                                </a>
+                                            }
+
+
+                                            <!-- START -->
+                                            @if (canEdit && item.Status == "Scheduled")
+                                            {
+                                                <form asp-action="Start"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@item.Id" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-warning"
+                                                            title="Start Maintenance">
+
+                                                        <i class="bi bi-play-fill"></i>
+
+                                                        <span class="d-none d-lg-inline">
+                                                            Start
+                                                        </span>
+
+                                                    </button>
+
+                                                </form>
+                                            }
+
+
+                                            <!-- COMPLETE -->
+                                            @if (canEdit &&
+                                                 (item.Status == "Scheduled" ||
+                                                  item.Status == "In Progress"))
+                                            {
+                                                <form asp-action="Complete"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@item.Id" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-success"
+                                                            title="Complete Maintenance">
+
+                                                        <i class="bi bi-check-circle"></i>
+
+                                                        <span class="d-none d-lg-inline">
+                                                            Complete
+                                                        </span>
+
+                                                    </button>
+
+                                                </form>
+
+
+                                                <!-- CANCEL -->
+                                                <form asp-action="Cancel"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@item.Id" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            title="Cancel Maintenance"
+                                                            onclick="return confirm('Are you sure you want to cancel this maintenance record?');">
+
+                                                        <i class="bi bi-x-circle"></i>
+
+                                                        <span class="d-none d-lg-inline">
+                                                            Cancel
+                                                        </span>
+
+                                                    </button>
+
+                                                </form>
+                                            }
+
+
+                                            <!-- DELETE -->
+                                            @if (canDelete)
+                                            {
+                                                <a asp-action="Delete"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-danger"
+                                                   title="Delete Maintenance">
+
+                                                    <i class="bi bi-trash"></i>
+
+                                                    <span class="d-none d-lg-inline">
+                                                        Delete
+                                                    </span>
+
+                                                </a>
+                                            }
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

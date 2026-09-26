@@ -1,0 +1,385 @@
+@model InventoryManagementSystem.Models.Permission
+
+@{
+    ViewData["Title"] = "Delete Permission";
+
+    var canDelete =
+        User.HasClaim("Permission", "Permission.Delete");
+
+    var isAssigned =
+        Model.RolePermissions.Any();
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-trash text-danger me-2"></i>
+                Delete Permission
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Review the permission before deleting it.
+            </p>
+
+        </div>
+
+
+        <a asp-action="PermissionsList"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Permissions
+
+        </a>
+
+    </div>
+
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-7 col-lg-8">
+
+            @if (!canDelete)
+            {
+                <div class="alert alert-danger">
+
+                    <i class="bi bi-shield-lock me-2"></i>
+
+                    You do not have permission to delete permissions.
+
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm border-0">
+
+                    <!-- CARD HEADER -->
+
+                    <div class="card-header bg-danger text-white py-3">
+
+                        <div class="d-flex align-items-center">
+
+                            <div class="rounded-circle
+                                        bg-white
+                                        bg-opacity-25
+                                        d-flex
+                                        align-items-center
+                                        justify-content-center
+                                        me-3"
+                                 style="width:50px;height:50px;">
+
+                                <i class="bi bi-trash fs-4"></i>
+
+                            </div>
+
+
+                            <div>
+
+                                <h5 class="fw-bold mb-1">
+                                    Delete Permission
+                                </h5>
+
+                                <p class="mb-0 small opacity-75">
+                                    Review the details before continuing.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- BODY -->
+
+                    <div class="card-body p-4">
+
+                        <!-- WARNING -->
+
+                        @if (isAssigned)
+                        {
+                            <div class="alert alert-danger">
+
+                                <div class="d-flex">
+
+                                    <i class="bi bi-lock-fill me-2 mt-1"></i>
+
+                                    <div>
+
+                                        <strong>
+                                            Permission cannot be deleted
+                                        </strong>
+
+                                        <p class="mb-0 mt-1">
+
+                                            This permission is currently
+                                            assigned to one or more roles.
+                                            Remove all role assignments
+                                            before deleting it.
+
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning">
+
+                                <div class="d-flex">
+
+                                    <i class="bi bi-exclamation-triangle
+                                              me-2 mt-1"></i>
+
+                                    <div>
+
+                                        <strong>
+                                            Permanent action
+                                        </strong>
+
+                                        <p class="mb-0 mt-1">
+
+                                            Are you sure you want to delete
+                                            this permission? This action
+                                            cannot be undone.
+
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+
+
+                        <!-- PERMISSION DETAILS -->
+
+                        <div class="card bg-light border-0 mb-4">
+
+                            <div class="card-body">
+
+                                <h6 class="fw-bold mb-3">
+
+                                    <i class="bi bi-key
+                                              text-primary me-2"></i>
+
+                                    Permission Details
+
+                                </h6>
+
+
+                                <div class="row g-3">
+
+                                    <!-- ID -->
+
+                                    <div class="col-sm-4">
+
+                                        <div class="text-muted small">
+                                            Permission ID
+                                        </div>
+
+                                        <div class="fw-semibold">
+                                            #@Model.Id
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- NAME -->
+
+                                    <div class="col-sm-8">
+
+                                        <div class="text-muted small">
+                                            Permission Name
+                                        </div>
+
+                                        <div class="mt-1">
+
+                                            <span class="badge bg-primary">
+
+                                                <i class="bi bi-key me-1"></i>
+
+                                                @Model.Name
+
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- DESCRIPTION -->
+
+                                    <div class="col-12">
+
+                                        <div class="text-muted small">
+                                            Description
+                                        </div>
+
+                                        <div class="mt-1">
+
+                                            @(string.IsNullOrWhiteSpace(
+                                                Model.Description)
+                                                ? "No description available."
+                                                : Model.Description)
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ASSIGNED ROLES -->
+
+                        <div class="card border-0 bg-light mb-4">
+
+                            <div class="card-body">
+
+                                <div class="d-flex
+                                            justify-content-between
+                                            align-items-center mb-3">
+
+                                    <h6 class="fw-bold mb-0">
+
+                                        <i class="bi bi-people
+                                                  text-primary me-2"></i>
+
+                                        Assigned Roles
+
+                                    </h6>
+
+
+                                    <span class="badge
+                                                 @(isAssigned
+                                                    ? "bg-danger"
+                                                    : "bg-success")">
+
+                                        @Model.RolePermissions.Count
+
+                                    </span>
+
+                                </div>
+
+
+                                @if (isAssigned)
+                                {
+                                    <div>
+
+                                        @foreach (var item in
+                                            Model.RolePermissions
+                                                .OrderBy(x => x.Role?.Name))
+                                        {
+                                            <span class="badge
+                                                         bg-white
+                                                         text-dark
+                                                         border
+                                                         me-1 mb-1">
+
+                                                <i class="bi bi-person-badge
+                                                          me-1"></i>
+
+                                                @(item.Role?.Name
+                                                    ?? "Unknown Role")
+
+                                            </span>
+                                        }
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-muted">
+
+                                        <i class="bi bi-check-circle
+                                                  text-success me-1"></i>
+
+                                        This permission is not assigned
+                                        to any role.
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ACTIONS -->
+
+                        <div class="d-flex
+                                    justify-content-end
+                                    gap-2
+                                    border-top
+                                    pt-4">
+
+                            <a asp-action="PermissionsList"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-arrow-left me-1"></i>
+                                Cancel
+
+                            </a>
+
+
+                            @if (!isAssigned)
+                            {
+                                <form asp-action="DeletePermission"
+                                      method="post"
+                                      class="d-inline">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           asp-for="Id" />
+
+
+                                    <button type="submit"
+                                            class="btn btn-danger"
+                                            onclick="return confirm('Are you sure you want to permanently delete this permission?');">
+
+                                        <i class="bi bi-trash me-1"></i>
+                                        Delete Permission
+
+                                    </button>
+
+                                </form>
+                            }
+                            else
+                            {
+                                <a asp-action="PermissionsList"
+                                   class="btn btn-secondary">
+
+                                    <i class="bi bi-arrow-left me-1"></i>
+                                    Return to Permissions
+
+                                </a>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

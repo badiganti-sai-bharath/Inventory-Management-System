@@ -1,0 +1,433 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using InventoryManagementSystem.Data;
+using InventoryManagementSystem.Models;
+using InventoryManagementSystem.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using QRCoder;
+
+namespace InventoryManagementSystem.Controllers
+{
+    [Authorize]
+    public class AssetsController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly NotificationService _notificationService;
+
+        public AssetsController(
+            ApplicationDbContext context,
+            NotificationService notificationService)
+        {
+            _context = context;
+            _notificationService = notificationService;
+        }
+
+        // ============================================================
+        // INDEX - DISPLAY ALL ASSETS
+        // ============================================================
+        [PermissionAuthorize("Asset.View")]
+        public async Task<IActionResult> Index()
+        {
+            var assets = await _context.Assets
+                .Include(a => a.Category)
+                .Include(a => a.Department)
+                .Include(a => a.Organisation)
+                .OrderByDescending(a => a.Id)
+                .ToListAsync();
+
+            return View(assets);
+        }
+
+        // ============================================================
+        // DETAILS
+        // ============================================================
+        [PermissionAuthorize("Asset.View")]
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null)
+                return NotFound();
+
+            var asset = await _context.Assets
+                .Include(a => a.Category)
+                .Include(a => a.Department)
+                .Include(a => a.Organisation)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (asset == null)
+                return NotFound();
+
+            return View(asset);
+        }
+
+        // ============================================================
+        // CREATE - GET
+        // ============================================================
+        [PermissionAuthorize("Asset.Create")]
+        public IActionResult Create()
+        {
+            LoadDropdowns();
+
+            return View();
+        }
+
+        // ============================================================
+        // CREATE - POST
+        // ============================================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [PermissionAuthorize("Asset.Create")]
+        public async Task<IActionResult> Create(Asset asset)
+        {
+            if (!ModelState.IsValid)
+            {
+                LoadDropdowns(asset);
+                return View(asset);
+            }
+
+            // Check duplicate Asset Code
+            bool assetCodeExists = await _context.Assets
+                .AnyAsync(a => a.AssetCode == asset.AssetCode);
+
+            if (assetCodeExists)
+            {
+                ModelState.AddModelError(
+                    "AssetCode",
+                    "An asset with this Asset Code already exists.");
+
+                LoadDropdowns(asset);
+                return View(asset);
+            }
+
+            _context.Assets.Add(asset);
+            await _context.SaveChangesAsync();
+
+            // Notification
+            try
+            {
+                await _notificationService.CreateNotificationAsync(
+                    "Asset Created",
+                    $"Asset '{asset.Name}' ({asset.AssetCode}) was created successfully."
+                );
+            }
+            catch
+            {
+                // Notification failure should not prevent asset creation
+            }
+
+            TempData["SuccessMessage"] =
+                $"Asset '{asset.Name}' was created successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ============================================================
+        // EDIT - GET
+        // ============================================================
+        [PermissionAuthorize("Asset.Edit")]
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null)
+                return NotFound();
+
+            var asset = await _context.Assets.FindAsync(id);
+
+            if (asset == null)
+                return NotFound();
+
+            LoadDropdowns(asset);
+
+            return View(asset);
+        }
+
+        // ============================================================
+        // EDIT - POST
+        // ============================================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [PermissionAuthorize("Asset.Edit")]
+        public async Task<IActionResult> Edit(int id, Asset asset)
+        {
+            if (id != asset.Id)
+                return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                LoadDropdowns(asset);
+                return View(asset);
+            }
+
+            // Check duplicate Asset Code excluding current asset
+            bool assetCodeExists = await _context.Assets
+                .AnyAsync(a =>
+                    a.AssetCode == asset.AssetCode &&
+                    a.Id != asset.Id);
+
+            if (assetCodeExists)
+            {
+                ModelState.AddModelError(
+                    "AssetCode",
+                    "Another asset already uses this Asset Code.");
+
+                LoadDropdowns(asset);
+                return View(asset);
+            }
+
+            try
+            {
+                _context.Assets.Update(asset);
+                await _context.SaveChangesAsync();
+
+                try
+                {
+                    await _notificationService.CreateNotificationAsync(
+                        "Asset Updated",
+                        $"Asset '{asset.Name}' ({asset.AssetCode}) was updated successfully."
+                    );
+                }
+                catch
+                {
+                    // Ignore notification errors
+                }
+
+                TempData["SuccessMessage"] =
+                    $"Asset '{asset.Name}' was updated successfully.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!AssetExists(asset.Id))
+                    return NotFound();
+
+                throw;
+            }
+        }
+
+        // ============================================================
+        // DELETE - GET
+        // ============================================================
+        [PermissionAuthorize("Asset.Delete")]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null)
+                return NotFound();
+
+            var asset = await _context.Assets
+                .Include(a => a.Category)
+                .Include(a => a.Department)
+                .Include(a => a.Organisation)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (asset == null)
+                return NotFound();
+
+            return View(asset);
+        }
+
+        // ============================================================
+        // DELETE - POST
+        // ============================================================
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        [PermissionAuthorize("Asset.Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var asset = await _context.Assets.FindAsync(id);
+
+            if (asset == null)
+                return NotFound();
+
+            string assetName = asset.Name;
+            string assetCode = asset.AssetCode;
+
+            _context.Assets.Remove(asset);
+            await _context.SaveChangesAsync();
+
+            try
+            {
+                await _notificationService.CreateNotificationAsync(
+                    "Asset Deleted",
+                    $"Asset '{assetName}' ({assetCode}) was deleted."
+                );
+            }
+            catch
+            {
+                // Ignore notification errors
+            }
+
+            TempData["SuccessMessage"] =
+                $"Asset '{assetName}' was deleted successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ============================================================
+        // QR IDENTIFICATION PAGE
+        // ============================================================
+        [PermissionAuthorize("Asset.View")]
+        public IActionResult ScanQR()
+        {
+            return View();
+        }
+
+        // ============================================================
+        // FIND ASSET USING QR / ASSET CODE
+        // ============================================================
+        [HttpGet]
+        [PermissionAuthorize("Asset.View")]
+        public async Task<IActionResult> IdentifyByQR(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "QR code or Asset Code is required."
+                });
+            }
+
+            code = code.Trim();
+
+            var asset = await _context.Assets
+                .Include(a => a.Category)
+                .Include(a => a.Department)
+                .Include(a => a.Organisation)
+                .FirstOrDefaultAsync(a => a.AssetCode == code);
+
+            if (asset == null)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = "Asset not found."
+                });
+            }
+
+            return Json(new
+            {
+                success = true,
+                id = asset.Id,
+                assetCode = asset.AssetCode,
+                name = asset.Name,
+                description = asset.Description,
+                serialNumber = asset.SerialNumber,
+                purchaseDate = asset.PurchaseDate,
+                purchaseCost = asset.PurchaseCost,
+                location = asset.Location,
+                vendor = asset.Vendor,
+                status = asset.Status,
+
+                category = asset.Category != null
+                    ? asset.Category.Name
+                    : "",
+
+                department = asset.Department != null
+                    ? asset.Department.Name
+                    : "",
+
+                organisation = asset.Organisation != null
+                    ? asset.Organisation.Name
+                    : ""
+            });
+        }
+
+        // ============================================================
+        // QR CODE GENERATION
+        // ============================================================
+        [PermissionAuthorize("Asset.View")]
+        public async Task<IActionResult> GenerateQR(int id)
+        {
+            var asset = await _context.Assets
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (asset == null)
+                return NotFound();
+
+            // QR contains Asset Code
+            string qrContent = asset.AssetCode;
+
+            using var qrGenerator = new QRCodeGenerator();
+
+            using QRCodeData qrCodeData =
+                qrGenerator.CreateQrCode(
+                    qrContent,
+                    QRCodeGenerator.ECCLevel.Q);
+
+            var qrCode = new PngByteQRCode(qrCodeData);
+
+            byte[] qrCodeImage =
+                qrCode.GetGraphic(20);
+
+            return File(
+                qrCodeImage,
+                "image/png",
+                $"Asset-{asset.AssetCode}-QR.png");
+        }
+
+        // ============================================================
+        // QR DETAILS PAGE
+        // ============================================================
+        [PermissionAuthorize("Asset.View")]
+        public async Task<IActionResult> QRDetails(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+                return NotFound();
+
+            var asset = await _context.Assets
+                .Include(a => a.Category)
+                .Include(a => a.Department)
+                .Include(a => a.Organisation)
+                .FirstOrDefaultAsync(a => a.AssetCode == code);
+
+            if (asset == null)
+                return NotFound();
+
+            return View("Details", asset);
+        }
+
+        // ============================================================
+        // LOAD DROPDOWNS
+        // ============================================================
+        private void LoadDropdowns(Asset? asset = null)
+        {
+            ViewBag.CategoryId = new SelectList(
+                _context.Categories
+                    .OrderBy(c => c.Name)
+                    .ToList(),
+                "Id",
+                "Name",
+                asset?.CategoryId
+            );
+
+            ViewBag.DepartmentId = new SelectList(
+                _context.Departments
+                    .OrderBy(d => d.Name)
+                    .ToList(),
+                "Id",
+                "Name",
+                asset?.DepartmentId
+            );
+
+            ViewBag.OrganisationId = new SelectList(
+                _context.Organisations
+                    .OrderBy(o => o.Name)
+                    .ToList(),
+                "Id",
+                "Name",
+                asset?.OrganisationId
+            );
+        }
+
+        // ============================================================
+        // CHECK ASSET EXISTS
+        // ============================================================
+        private bool AssetExists(int id)
+        {
+            return _context.Assets.Any(e => e.Id == id);
+        }
+    }
+}

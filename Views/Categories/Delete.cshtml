@@ -1,0 +1,457 @@
+@model InventoryManagementSystem.Models.Category
+
+@{
+    ViewData["Title"] = "Delete Category";
+
+    bool hasAssets = Model.Assets != null && Model.Assets.Any();
+    int assetCount = Model.Assets?.Count ?? 0;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold text-danger mb-1">
+                <i class="bi bi-trash3 me-2"></i>
+                Delete Category
+            </h2>
+
+            <p class="text-muted mb-0">
+                Review the category information before deleting it.
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Categories
+
+        </a>
+
+    </div>
+
+    <!-- Warning -->
+    <div class="alert alert-warning border-0 shadow-sm mb-4">
+
+        <div class="d-flex align-items-start">
+
+            <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+            <div>
+
+                <h6 class="fw-bold mb-1">
+                    Important
+                </h6>
+
+                <p class="mb-0">
+                    A category cannot be deleted if assets are currently
+                    associated with it. If assets are linked to this category,
+                    consider deactivating the category instead.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Main Card -->
+    <div class="row">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <!-- Header -->
+                <div class="card-header bg-white py-3">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div class="d-flex align-items-center">
+
+                            <div class="rounded-circle
+                                        bg-danger bg-opacity-10
+                                        d-flex align-items-center
+                                        justify-content-center me-3"
+                                 style="width:50px;height:50px;">
+
+                                <i class="bi bi-tag text-danger fs-5"></i>
+
+                            </div>
+
+                            <div>
+
+                                <h5 class="fw-bold mb-1">
+                                    @Model.Name
+                                </h5>
+
+                                <small class="text-muted">
+                                    Category ID: #@Model.Id
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Status -->
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success px-3 py-2">
+                                Active
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary px-3 py-2">
+                                Inactive
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+                <!-- Body -->
+                <div class="card-body p-4">
+
+                    <!-- Category Information -->
+                    <h6 class="fw-bold text-primary mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Category Information
+                    </h6>
+
+                    <div class="row g-4 mb-4">
+
+                        <!-- Name -->
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-1">
+                                Category Name
+                            </div>
+
+                            <div class="fw-semibold">
+                                @Model.Name
+                            </div>
+
+                        </div>
+
+                        <!-- Category ID -->
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-1">
+                                Category ID
+                            </div>
+
+                            <div class="fw-semibold">
+                                #@Model.Id
+                            </div>
+
+                        </div>
+
+                        <!-- Status -->
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-1">
+                                Status
+                            </div>
+
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">
+                                    Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    Inactive
+                                </span>
+                            }
+
+                        </div>
+
+                        <!-- Assets -->
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-1">
+                                Associated Assets
+                            </div>
+
+                            @if (hasAssets)
+                            {
+                                <span class="badge bg-danger">
+                                    @assetCount Asset@(assetCount == 1 ? "" : "s")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    No Assets
+                                </span>
+                            }
+
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+                    <!-- Description -->
+                    <h6 class="fw-bold text-primary mb-3 mt-4">
+                        <i class="bi bi-card-text me-2"></i>
+                        Description
+                    </h6>
+
+                    <div class="bg-light rounded p-3 mb-4">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Description))
+                        {
+                            <p class="mb-0">
+                                @Model.Description
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">
+                                No description has been provided.
+                            </p>
+                        }
+
+                    </div>
+
+                    <!-- Delete Status -->
+                    @if (hasAssets)
+                    {
+                        <div class="alert alert-danger mb-0">
+
+                            <div class="d-flex align-items-start">
+
+                                <i class="bi bi-shield-exclamation fs-4 me-3"></i>
+
+                                <div>
+
+                                    <h6 class="fw-bold mb-1">
+                                        Category cannot be deleted
+                                    </h6>
+
+                                    <p class="mb-0">
+                                        This category has
+                                        <strong>@assetCount</strong>
+                                        associated asset@(assetCount == 1 ? "" : "s").
+                                        Remove or reassign the associated assets
+                                        before deleting this category.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger mb-0">
+
+                            <div class="d-flex align-items-start">
+
+                                <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                                <div>
+
+                                    <h6 class="fw-bold mb-1">
+                                        Confirm Category Deletion
+                                    </h6>
+
+                                    <p class="mb-0">
+                                        This category has no associated assets.
+                                        Once deleted, this action cannot be undone.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+                <!-- Footer -->
+                <div class="card-footer bg-white py-3">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Cancel
+
+                        </a>
+
+                        @if (!hasAssets)
+                        {
+                            <form asp-action="Delete"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirmCategoryDelete();">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       asp-for="Id" />
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+
+                                    <i class="bi bi-trash3 me-1"></i>
+                                    Confirm Delete
+
+                                </button>
+
+                            </form>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn btn-danger"
+                                    disabled>
+
+                                <i class="bi bi-lock me-1"></i>
+                                Cannot Delete Category
+
+                            </button>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Side Panel -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+
+            <!-- Asset Usage -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-box-seam me-2 text-primary"></i>
+                        Asset Usage
+                    </h5>
+
+                </div>
+
+                <div class="card-body text-center">
+
+                    <div class="display-5 fw-bold
+                                @(hasAssets ? "text-danger" : "text-success")">
+
+                        @assetCount
+
+                    </div>
+
+                    <p class="text-muted mb-0">
+                        Associated Asset@(assetCount == 1 ? "" : "s")
+                    </p>
+
+                    @if (hasAssets)
+                    {
+                        <div class="mt-3">
+
+                            <span class="badge bg-danger">
+                                Deletion Restricted
+                            </span>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mt-3">
+
+                            <span class="badge bg-success">
+                                Safe to Delete
+                            </span>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+            <!-- Recommended Action -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-lightbulb me-2 text-warning"></i>
+                        Recommended Action
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    @if (hasAssets)
+                    {
+                        <p class="text-muted small">
+                            This category is being used by existing assets.
+                            Instead of deleting it, you can deactivate the
+                            category so that it remains available for historical
+                            records but cannot be used for new assets.
+                        </p>
+
+                        @if (User.HasClaim("Permission", "Category.Edit"))
+                        {
+                            <a asp-action="Edit"
+                               asp-route-id="@Model.Id"
+                               class="btn btn-outline-primary w-100">
+
+                                <i class="bi bi-pencil me-2"></i>
+                                Edit / Deactivate Category
+
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted small">
+                            No assets are currently associated with this
+                            category. You can safely delete it if it is
+                            no longer required.
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        function confirmCategoryDelete() {
+
+            return confirm(
+                "Are you sure you want to permanently delete this category?\n\n" +
+                "Category: @Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(Model.Name))\n\n" +
+                "This action cannot be undone."
+            );
+        }
+    </script>
+
+}

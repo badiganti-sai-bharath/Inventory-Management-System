@@ -1,0 +1,373 @@
+
+@model InventoryManagementSystem.Models.AssetTransfer
+
+@{
+    ViewData["Title"] = "Transfer Details";
+
+    var fromUser = Model.FromUser != null
+        ? $"{Model.FromUser.FirstName} {Model.FromUser.LastName}"
+        : "N/A";
+
+    var toUser = Model.ToUser != null
+        ? $"{Model.ToUser.FirstName} {Model.ToUser.LastName}"
+        : "N/A";
+
+    var transferredBy = Model.TransferredByUser != null
+        ? $"{Model.TransferredByUser.FirstName} {Model.TransferredByUser.LastName}"
+        : "N/A";
+
+    var assetStatus = Model.Asset?.Status ?? "N/A";
+
+    var statusClass = assetStatus switch
+    {
+        "Available" => "bg-success",
+        "Assigned" => "bg-primary",
+        "Under Maintenance" => "bg-warning text-dark",
+        "Damaged" => "bg-danger",
+        "Retired" => "bg-secondary",
+        "Lost" => "bg-dark",
+        _ => "bg-secondary"
+    };
+
+    var canDelete = User.IsInRole("Asset Manager");
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-arrow-left-right text-primary me-2"></i>
+                Transfer Details
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Complete information about this asset transfer.
+            </p>
+        </div>
+
+        <a asp-controller="AssetTransfers"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Transfers
+
+        </a>
+
+    </div>
+
+
+    <!-- TRANSFER CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-primary text-white py-3">
+
+            <h5 class="mb-0">
+
+                <i class="bi bi-info-circle me-2"></i>
+                Transfer Information
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <!-- ASSET INFORMATION -->
+            <div class="mb-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-box-seam text-primary me-2"></i>
+                    Asset Information
+
+                </h5>
+
+                <div class="row g-4">
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Asset Code
+                        </div>
+
+                        <div class="fw-bold">
+                            @(Model.Asset?.AssetCode ?? "N/A")
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Asset Name
+                        </div>
+
+                        <div class="fw-bold">
+                            @(Model.Asset?.Name ?? "N/A")
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Category
+                        </div>
+
+                        <div>
+                            @(Model.Asset?.Category?.Name ?? "N/A")
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Location
+                        </div>
+
+                        <div>
+                            @(Model.Asset?.Location ?? "N/A")
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Department
+                        </div>
+
+                        <div>
+                            @(Model.Asset?.Department?.Name ?? "N/A")
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Organisation
+                        </div>
+
+                        <div>
+                            @(Model.Asset?.Organisation?.Name ?? "N/A")
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small mb-1">
+                            Current Status
+                        </div>
+
+                        <span class="badge @statusClass">
+                            @assetStatus
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr />
+
+
+            <!-- USER INFORMATION -->
+            <div class="my-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-people text-primary me-2"></i>
+                    User Information
+
+                </h5>
+
+                <div class="row g-4">
+
+                    <!-- FROM USER -->
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Current User
+                        </div>
+
+                        <div class="fw-bold">
+                            @fromUser
+                        </div>
+
+                        <small class="text-muted">
+                            @(Model.FromUser?.Email ?? "No email")
+                        </small>
+
+                    </div>
+
+
+                    <!-- TO USER -->
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Transferred To
+                        </div>
+
+                        <div class="fw-bold">
+                            @toUser
+                        </div>
+
+                        <small class="text-muted">
+                            @(Model.ToUser?.Email ?? "No email")
+                        </small>
+
+                    </div>
+
+
+                    <!-- TRANSFERRED BY -->
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Transferred By
+                        </div>
+
+                        <div class="fw-bold">
+                            @transferredBy
+                        </div>
+
+                        <small class="text-muted">
+                            @(Model.TransferredByUser?.Email ?? "No email")
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr />
+
+
+            <!-- TRANSFER INFORMATION -->
+            <div class="my-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-calendar-check text-primary me-2"></i>
+                    Transfer Information
+
+                </h5>
+
+                <div class="row g-4">
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Transfer Date
+                        </div>
+
+                        <div class="fw-semibold">
+
+                            @Model.TransferDate.ToString(
+                                "dd-MM-yyyy HH:mm")
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Transfer ID
+                        </div>
+
+                        <div class="fw-semibold">
+                            #@Model.Id
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr />
+
+
+            <!-- REMARKS -->
+            <div class="my-4">
+
+                <h5 class="fw-bold mb-3">
+
+                    <i class="bi bi-chat-left-text text-primary me-2"></i>
+                    Remarks
+
+                </h5>
+
+                <div class="p-3 bg-light rounded border">
+
+                    @if (string.IsNullOrWhiteSpace(Model.Remarks))
+                    {
+                        <span class="text-muted">
+                            No remarks were added for this transfer.
+                        </span>
+                    }
+                    else
+                    {
+                        @Model.Remarks
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+
+                <a asp-controller="AssetTransfers"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Transfers
+
+                </a>
+
+
+                @if (canDelete)
+                {
+                    <a asp-controller="AssetTransfers"
+                       asp-action="Delete"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-outline-danger">
+
+                        <i class="bi bi-trash me-1"></i>
+                        Delete Transfer
+
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

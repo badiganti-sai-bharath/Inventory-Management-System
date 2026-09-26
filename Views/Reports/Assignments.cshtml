@@ -1,0 +1,506 @@
+@model IEnumerable<InventoryManagementSystem.Models.AssetAssignment>
+
+@{
+    ViewData["Title"] = "Assignment Report";
+
+    var assignments = Model.ToList();
+
+    var totalAssignments = assignments.Count;
+    var activeAssignments = assignments.Count(a => a.IsActive);
+    var returnedAssignments = assignments.Count(a => !a.IsActive);
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-person-check text-primary me-2"></i>
+                Assignment Report
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Asset assignment and return history.
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+
+            <a asp-controller="AssetAssignments"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+
+                <i class="bi bi-person-check me-1"></i>
+                Assignments
+
+            </a>
+
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Reports
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- TOTAL -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Total Assignments
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @totalAssignments
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    text-primary
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-person-check fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIVE -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Active Assignments
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @activeAssignments
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-success
+                                    bg-opacity-10
+                                    text-success
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-check-circle fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RETURNED -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Returned
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @returnedAssignments
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-secondary
+                                    bg-opacity-10
+                                    text-secondary
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-arrow-return-left fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSIGNMENT TABLE -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex
+                        justify-content-between
+                        align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        <i class="bi bi-list-check
+                                  text-primary me-2"></i>
+
+                        Assignment History
+
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        Complete assignment and return records.
+                    </p>
+
+                </div>
+
+
+                <span class="badge bg-primary">
+                    @totalAssignments Records
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (assignments.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover
+                                  align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="px-3">
+                                    Asset
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    Assigned To
+                                </th>
+
+                                <th>
+                                    Assignment Date
+                                </th>
+
+                                <th>
+                                    Return Date
+                                </th>
+
+                                <th>
+                                    Remarks
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var assignment in assignments)
+                            {
+                                <tr>
+
+                                    <!-- ASSET -->
+
+                                    <td class="px-3">
+
+                                        <div class="fw-semibold">
+
+                                            @(assignment.Asset?.AssetCode
+                                                ?? "-")
+
+                                        </div>
+
+                                        <small class="text-muted">
+
+                                            @(assignment.Asset?.Name
+                                                ?? "Unknown Asset")
+
+                                        </small>
+
+                                    </td>
+
+
+                                    <!-- CATEGORY -->
+
+                                    <td>
+
+                                        @(assignment.Asset?.Category?.Name
+                                            ?? "-")
+
+                                    </td>
+
+
+                                    <!-- USER -->
+
+                                    <td>
+
+                                        @if (assignment.User != null)
+                                        {
+                                            <div class="fw-semibold">
+
+                                                @assignment.User.FirstName
+                                                @assignment.User.LastName
+
+                                            </div>
+
+                                            <small class="text-muted">
+
+                                                @assignment.User.Email
+
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Unknown User
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ASSIGNMENT DATE -->
+
+                                    <td>
+
+                                        <span class="text-nowrap">
+
+                                            @assignment.AssignmentDate
+                                                .ToString("dd MMM yyyy")
+
+                                        </span>
+
+                                        <br />
+
+                                        <small class="text-muted">
+
+                                            @assignment.AssignmentDate
+                                                .ToString("hh:mm tt")
+
+                                        </small>
+
+                                    </td>
+
+
+                                    <!-- RETURN DATE -->
+
+                                    <td>
+
+                                        @if (assignment.ReturnDate.HasValue)
+                                        {
+                                            <span class="text-nowrap">
+
+                                                @assignment.ReturnDate.Value
+                                                    .ToString("dd MMM yyyy")
+
+                                            </span>
+
+                                            <br />
+
+                                            <small class="text-muted">
+
+                                                @assignment.ReturnDate.Value
+                                                    .ToString("hh:mm tt")
+
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- REMARKS -->
+
+                                    <td>
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            assignment.Remarks))
+                                        {
+                                            <span title="@assignment.Remarks">
+
+                                                @(assignment.Remarks.Length > 40
+                                                    ? assignment.Remarks.Substring(0, 40) + "..."
+                                                    : assignment.Remarks)
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- STATUS -->
+
+                                    <td>
+
+                                        @if (assignment.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Active
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+
+                                                <i class="bi bi-arrow-return-left me-1"></i>
+                                                Returned
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <!-- EMPTY STATE -->
+
+                <div class="text-center py-5 px-3">
+
+                    <i class="bi bi-person-check
+                              text-muted fs-1"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No Assignments Found
+                    </h5>
+
+                    <p class="text-muted mb-3">
+
+                        There are currently no asset assignment
+                        records to display.
+
+                    </p>
+
+
+                    <a asp-controller="AssetAssignments"
+                       asp-action="Index"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-person-check me-1"></i>
+                        Go to Assignments
+
+                    </a>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

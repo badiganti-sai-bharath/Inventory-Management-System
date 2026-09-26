@@ -1,0 +1,441 @@
+@model InventoryManagementSystem.Models.User
+
+@{
+    ViewData["Title"] = "Delete User";
+
+    var fullName = $"{Model.FirstName} {Model.LastName}".Trim();
+
+    var activeAssignments =
+        Model.AssetAssignments?.Count(a => a.IsActive) ?? 0;
+
+    var canDelete = User.HasClaim("Permission", "User.Delete");
+
+    var canEdit = User.HasClaim("Permission", "User.Edit");
+
+    var deletionAllowed =
+        canDelete && activeAssignments == 0;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-danger mb-1">
+
+                <i class="bi bi-person-x me-2"></i>
+                Delete User
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Permanently remove this user account.
+            </p>
+
+        </div>
+
+        <a asp-controller="Users"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Users
+
+        </a>
+
+    </div>
+
+
+    <!-- PERMISSION CHECK -->
+    @if (!canDelete)
+    {
+        <div class="alert alert-danger">
+
+            <i class="bi bi-shield-lock me-2"></i>
+
+            You do not have permission to delete users.
+
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+
+            <!-- HEADER -->
+            <div class="card-header bg-danger text-white py-3">
+
+                <h5 class="mb-0">
+
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirm User Deletion
+
+                </h5>
+
+            </div>
+
+
+            <div class="card-body">
+
+
+                <!-- ACTIVE ASSIGNMENT BLOCK -->
+                @if (activeAssignments > 0)
+                {
+                    <div class="alert alert-warning">
+
+                        <div class="d-flex">
+
+                            <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                            <div>
+
+                                <h6 class="fw-bold mb-1">
+                                    Deletion blocked
+                                </h6>
+
+                                <p class="mb-2">
+
+                                    This user currently has
+
+                                    <strong>
+                                        @activeAssignments
+                                    </strong>
+
+                                    active asset assignment(s).
+
+                                </p>
+
+                                <p class="mb-0">
+
+                                    Return or transfer the assigned assets
+                                    before deleting this user.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <!-- DELETE WARNING -->
+                    <div class="alert alert-danger">
+
+                        <div class="d-flex">
+
+                            <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                            <div>
+
+                                <h6 class="fw-bold mb-1">
+                                    Permanent deletion
+                                </h6>
+
+                                <p class="mb-0">
+
+                                    Deleting this user is permanent.
+                                    The account and its associated user
+                                    record will be removed.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+
+                <!-- USER INFORMATION -->
+                <div class="card border-0 bg-light mb-4">
+
+                    <div class="card-body">
+
+                        <h6 class="fw-bold mb-3">
+
+                            <i class="bi bi-person-badge text-primary me-2"></i>
+                            User Information
+
+                        </h6>
+
+
+                        <div class="row g-4">
+
+                            <!-- EMPLOYEE ID -->
+                            <div class="col-md-6 col-lg-4">
+
+                                <label class="form-label text-muted mb-1">
+                                    Employee ID
+                                </label>
+
+                                <div class="fw-semibold">
+
+                                    @(string.IsNullOrWhiteSpace(Model.EmployeeId)
+                                        ? "N/A"
+                                        : Model.EmployeeId)
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- FULL NAME -->
+                            <div class="col-md-6 col-lg-4">
+
+                                <label class="form-label text-muted mb-1">
+                                    Full Name
+                                </label>
+
+                                <div class="fw-semibold">
+                                    @fullName
+                                </div>
+
+                            </div>
+
+
+                            <!-- EMAIL -->
+                            <div class="col-md-6 col-lg-4">
+
+                                <label class="form-label text-muted mb-1">
+                                    Email
+                                </label>
+
+                                <div>
+                                    @Model.Email
+                                </div>
+
+                            </div>
+
+
+                            <!-- USERNAME -->
+                            <div class="col-md-6 col-lg-4">
+
+                                <label class="form-label text-muted mb-1">
+                                    Username
+                                </label>
+
+                                <div>
+                                    @Model.Username
+                                </div>
+
+                            </div>
+
+
+                            <!-- ROLE -->
+                            <div class="col-md-6 col-lg-4">
+
+                                <label class="form-label text-muted mb-1">
+                                    Role
+                                </label>
+
+                                <div>
+
+                                    @if (Model.Role?.Name == "Asset Manager")
+                                    {
+                                        <span class="badge bg-primary">
+                                            Asset Manager
+                                        </span>
+                                    }
+                                    else if (Model.Role?.Name == "Inventory Executive")
+                                    {
+                                        <span class="badge bg-success">
+                                            Inventory Executive
+                                        </span>
+                                    }
+                                    else if (Model.Role?.Name == "User")
+                                    {
+                                        <span class="badge bg-secondary">
+                                            User
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-dark">
+                                            @(Model.Role?.Name ?? "No Role")
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- DEPARTMENT -->
+                            <div class="col-md-6 col-lg-4">
+
+                                <label class="form-label text-muted mb-1">
+                                    Department
+                                </label>
+
+                                <div>
+
+                                    @(string.IsNullOrWhiteSpace(Model.Department)
+                                        ? "Not assigned"
+                                        : Model.Department)
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- ACCOUNT STATUS -->
+                            <div class="col-md-6 col-lg-4">
+
+                                <label class="form-label text-muted mb-1">
+                                    Account Status
+                                </label>
+
+                                <div>
+
+                                    @if (Model.IsActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Inactive
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- ACTIVE ASSIGNMENTS -->
+                            <div class="col-md-6 col-lg-4">
+
+                                <label class="form-label text-muted mb-1">
+                                    Active Assignments
+                                </label>
+
+                                <div>
+
+                                    @if (activeAssignments > 0)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+
+                                            <i class="bi bi-box-seam me-1"></i>
+                                            @activeAssignments
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            0
+
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+                <form asp-controller="Users"
+                      asp-action="Delete"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           asp-for="Id" />
+
+
+                    <div class="d-flex gap-2">
+
+                        @if (deletionAllowed)
+                        {
+                            <button type="submit"
+                                    class="btn btn-danger"
+                                    onclick="return confirmDelete('@fullName');">
+
+                                <i class="bi bi-trash me-1"></i>
+                                Delete User
+
+                            </button>
+                        }
+                        else if (activeAssignments > 0)
+                        {
+                            <button type="button"
+                                    class="btn btn-danger"
+                                    disabled>
+
+                                <i class="bi bi-lock me-1"></i>
+                                Delete Blocked
+
+                            </button>
+                        }
+
+
+                        <a asp-controller="Users"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+
+                            <i class="bi bi-x-circle me-1"></i>
+                            Cancel
+
+                        </a>
+
+
+                        @if (activeAssignments > 0 && canEdit)
+                        {
+                            <a asp-controller="Users"
+                               asp-action="Edit"
+                               asp-route-id="@Model.Id"
+                               class="btn btn-outline-primary">
+
+                                <i class="bi bi-pencil me-1"></i>
+                                Edit User
+
+                            </a>
+                        }
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        function confirmDelete(name) {
+
+            return confirm(
+                "Are you sure you want to permanently delete the user '" +
+                name +
+                "'?\n\nThis action cannot be undone."
+            );
+
+        }
+
+    </script>
+
+}

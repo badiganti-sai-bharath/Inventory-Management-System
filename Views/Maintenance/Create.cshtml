@@ -1,0 +1,355 @@
+@model InventoryManagementSystem.Models.Maintenance
+
+@{
+    ViewData["Title"] = "Schedule Maintenance";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-tools text-primary me-2"></i>
+                Schedule Maintenance
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Create a maintenance record for an asset.
+            </p>
+        </div>
+
+        <a asp-controller="Maintenance"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Maintenance
+
+        </a>
+
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-calendar-plus text-primary me-2"></i>
+                Maintenance Details
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <form asp-controller="Maintenance"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+
+                <!-- VALIDATION -->
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"
+                     role="alert">
+                </div>
+
+
+                <div class="row g-4">
+
+                    <!-- ASSET -->
+                    <div class="col-md-6">
+
+                        <label asp-for="AssetId"
+                               class="form-label fw-semibold">
+
+                            Asset
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <select asp-for="AssetId"
+                                class="form-select">
+
+                            <option value="">
+                                -- Select Asset --
+                            </option>
+
+                            @if (ViewBag.Assets != null)
+                            {
+                                foreach (var asset in ViewBag.Assets)
+                                {
+                                    <option value="@asset.Id">
+
+                                        @asset.AssetCode -
+                                        @asset.Name
+
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                        <span asp-validation-for="AssetId"
+                              class="text-danger">
+                        </span>
+
+                        <div class="form-text">
+                            Select the asset that requires maintenance.
+                        </div>
+
+                    </div>
+
+
+                    <!-- MAINTENANCE TYPE -->
+                    <div class="col-md-6">
+
+                        <label asp-for="MaintenanceType"
+                               class="form-label fw-semibold">
+
+                            Maintenance Type
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <select asp-for="MaintenanceType"
+                                class="form-select">
+
+                            <option value="Preventive">
+                                Preventive
+                            </option>
+
+                            <option value="Corrective">
+                                Corrective
+                            </option>
+
+                            <option value="Emergency">
+                                Emergency
+                            </option>
+
+                            <option value="Inspection">
+                                Inspection
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="MaintenanceType"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- SCHEDULED DATE -->
+                    <div class="col-md-6">
+
+                        <label asp-for="ScheduledDate"
+                               class="form-label fw-semibold">
+
+                            Scheduled Date
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input asp-for="ScheduledDate"
+                               type="datetime-local"
+                               class="form-control" />
+
+                        <span asp-validation-for="ScheduledDate"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- TECHNICIAN -->
+                    <div class="col-md-6">
+
+                        <label asp-for="Technician"
+                               class="form-label fw-semibold">
+
+                            Technician
+
+                        </label>
+
+                        <input asp-for="Technician"
+                               class="form-control"
+                               maxlength="150"
+                               placeholder="Enter technician name" />
+
+                        <span asp-validation-for="Technician"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- COST -->
+                    <div class="col-md-6">
+
+                        <label asp-for="Cost"
+                               class="form-label fw-semibold">
+
+                            Estimated Cost
+
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                ₹
+                            </span>
+
+                            <input asp-for="Cost"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   class="form-control"
+                                   placeholder="0.00" />
+
+                        </div>
+
+                        <span asp-validation-for="Cost"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+                    <div class="col-12">
+
+                        <label asp-for="Description"
+                               class="form-label fw-semibold">
+
+                            Description
+
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Describe the maintenance work..."></textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- REMARKS -->
+                    <div class="col-12">
+
+                        <label asp-for="Remarks"
+                               class="form-label fw-semibold">
+
+                            Remarks
+
+                        </label>
+
+                        <textarea asp-for="Remarks"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Enter additional remarks..."></textarea>
+
+                        <span asp-validation-for="Remarks"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- INFORMATION -->
+                <div class="alert alert-info mt-4 mb-0">
+
+                    <div class="d-flex">
+
+                        <i class="bi bi-info-circle-fill fs-5 me-2"></i>
+
+                        <div>
+
+                            <strong>Maintenance Information</strong>
+
+                            <ul class="mb-0 mt-2">
+
+                                <li>
+                                    Select the asset that requires maintenance.
+                                </li>
+
+                                <li>
+                                    Choose the appropriate maintenance type.
+                                </li>
+
+                                <li>
+                                    The maintenance record will initially be
+                                    created with a scheduled status.
+                                </li>
+
+                                <li>
+                                    You can update the maintenance status
+                                    using the maintenance actions.
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a asp-controller="Maintenance"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-tools me-1"></i>
+                        Schedule Maintenance
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync(
+            "_ValidationScriptsPartial");
+    }
+
+}

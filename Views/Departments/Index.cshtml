@@ -1,0 +1,684 @@
+@model IEnumerable<InventoryManagementSystem.Models.Department>
+
+@{
+    ViewData["Title"] = "Departments";
+
+    var departments = (Model ?? Enumerable.Empty<InventoryManagementSystem.Models.Department>()).ToList();
+
+    var searchValue = ViewBag.Search?.ToString() ?? "";
+    var selectedOrganisationId = ViewBag.OrganisationId?.ToString() ?? "";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ============================================================
+         PAGE HEADER
+         ============================================================ -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-diagram-3 text-primary me-2"></i>
+                Departments
+            </h2>
+
+            <p class="text-muted mb-0">
+                Manage organisational departments
+            </p>
+        </div>
+
+        @if (User.HasClaim("Permission", "Department.Create"))
+        {
+            <a asp-controller="Departments"
+               asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="bi bi-plus-circle me-1"></i>
+                Add Department
+
+            </a>
+        }
+
+    </div>
+
+
+    <!-- ============================================================
+         TEMP DATA MESSAGES
+         ============================================================ -->
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ============================================================
+         SEARCH AND FILTER
+         ============================================================ -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white border-0 py-3">
+
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-funnel text-primary me-2"></i>
+                Search & Filter
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="Departments"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- SEARCH -->
+
+                    <div class="col-lg-6 col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Search Department
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text"
+                                   name="search"
+                                   value="@searchValue"
+                                   class="form-control"
+                                   placeholder="Search by department or organisation..." />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ORGANISATION -->
+
+                    <div class="col-lg-4 col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            Organisation
+                        </label>
+
+                        <select name="organisationId"
+                                class="form-select">
+
+                            <option value="">
+                                All Organisations
+                            </option>
+
+                            @if (ViewBag.Organisation != null)
+                            {
+                                foreach (var organisation in ViewBag.Organisation)
+                                {
+                                    if (selectedOrganisationId == organisation.Id.ToString())
+                                    {
+                                        <option value="@organisation.Id"
+                                                selected>
+                                            @organisation.Name
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@organisation.Id">
+                                            @organisation.Name
+                                        </option>
+                                    }
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- BUTTONS -->
+
+                    <div class="col-lg-2 col-md-2">
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary flex-grow-1">
+
+                                <i class="bi bi-search me-1"></i>
+                                Filter
+
+                            </button>
+
+                            <a asp-controller="Departments"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary"
+                               title="Clear filters">
+
+                                <i class="bi bi-arrow-clockwise"></i>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         DEPARTMENT LIST
+         ============================================================ -->
+
+    <div class="card shadow-sm border-0">
+
+        <!-- CARD HEADER -->
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h5 class="mb-0 fw-bold">
+
+                        <i class="bi bi-list-ul text-primary me-2"></i>
+
+                        Department List
+
+                    </h5>
+
+                    <small class="text-muted">
+                        Organisational departments and resource allocation
+                    </small>
+
+                </div>
+
+                <span class="badge bg-primary rounded-pill">
+
+                    @departments.Count
+
+                    @(departments.Count == 1
+                        ? "Department"
+                        : "Departments")
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- CARD BODY -->
+
+        <div class="card-body p-0">
+
+            @if (departments.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="ps-4">
+                                    #
+                                </th>
+
+                                <th>
+                                    Department
+                                </th>
+
+                                <th>
+                                    Organisation
+                                </th>
+
+                                <th class="text-center">
+                                    Users
+                                </th>
+
+                                <th class="text-center">
+                                    Assets
+                                </th>
+
+                                <th class="text-center">
+                                    Status
+                                </th>
+
+                                <th class="text-center">
+                                    Actions
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @{
+                                int serialNumber = 1;
+                            }
+
+                            @foreach (var department in departments)
+                            {
+                                <tr>
+
+                                    <!-- =================================================
+                                         NUMBER
+                                         ================================================= -->
+
+                                    <td class="ps-4 fw-semibold text-muted">
+                                        @serialNumber
+                                    </td>
+
+
+                                    <!-- =================================================
+                                         DEPARTMENT
+                                         ================================================= -->
+
+                                    <td>
+
+                                        <div class="d-flex align-items-center">
+
+                                            <div class="rounded-circle
+                                                        bg-primary
+                                                        bg-opacity-10
+                                                        text-primary
+                                                        d-flex
+                                                        align-items-center
+                                                        justify-content-center
+                                                        me-3"
+                                                 style="width:44px;height:44px;">
+
+                                                <i class="bi bi-diagram-3 fs-5"></i>
+
+                                            </div>
+
+                                            <div>
+
+                                                <div class="fw-semibold">
+                                                    @department.Name
+                                                </div>
+
+                                                <small class="text-muted">
+                                                    Department ID:
+                                                    @department.Id
+                                                </small>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <!-- =================================================
+                                         ORGANISATION
+                                         ================================================= -->
+
+                                    <td>
+
+                                        @if (department.Organisation != null)
+                                        {
+                                            <div class="d-flex align-items-center">
+
+                                                <i class="bi bi-building
+                                                          text-primary
+                                                          me-2">
+                                                </i>
+
+                                                <span>
+                                                    @department.Organisation.Name
+                                                </span>
+
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Not Assigned
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- =================================================
+                                         USERS
+                                         ================================================= -->
+
+                                    <td class="text-center">
+
+                                        <span class="badge
+                                                     bg-info
+                                                     text-dark
+                                                     rounded-pill">
+
+                                            <i class="bi bi-people me-1"></i>
+
+                                            @(department.Users?.Count ?? 0)
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- =================================================
+                                         ASSETS
+                                         ================================================= -->
+
+                                    <td class="text-center">
+
+                                        <span class="badge
+                                                     bg-secondary
+                                                     rounded-pill">
+
+                                            <i class="bi bi-box-seam me-1"></i>
+
+                                            @(department.Assets?.Count ?? 0)
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- =================================================
+                                         STATUS
+                                         ================================================= -->
+
+                                    <td class="text-center">
+
+                                        @if (department.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+
+                                                <i class="bi bi-check-circle me-1"></i>
+
+                                                Active
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+
+                                                <i class="bi bi-x-circle me-1"></i>
+
+                                                Inactive
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- =================================================
+                                         THREE-DOT ACTION MENU
+                                         ================================================= -->
+
+                                    <td class="text-center">
+
+                                        <div class="dropdown">
+
+                                            <button type="button"
+                                                    class="btn btn-outline-secondary btn-sm action-menu-btn"
+                                                    data-bs-toggle="dropdown"
+                                                    data-bs-boundary="viewport"
+                                                    aria-expanded="false"
+                                                    title="More actions">
+
+                                                <i class="bi bi-three-dots-vertical"></i>
+
+                                            </button>
+
+
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+                                                <!-- VIEW -->
+
+                                                @if (User.HasClaim(
+                                                    "Permission",
+                                                    "Department.View"))
+                                                {
+                                                    <li>
+
+                                                        <a asp-controller="Departments"
+                                                           asp-action="Details"
+                                                           asp-route-id="@department.Id"
+                                                           class="dropdown-item">
+
+                                                            <i class="bi bi-eye text-primary me-2"></i>
+
+                                                            View Details
+
+                                                        </a>
+
+                                                    </li>
+                                                }
+
+
+                                                <!-- EDIT -->
+
+                                                @if (User.HasClaim(
+                                                    "Permission",
+                                                    "Department.Edit"))
+                                                {
+                                                    <li>
+
+                                                        <a asp-controller="Departments"
+                                                           asp-action="Edit"
+                                                           asp-route-id="@department.Id"
+                                                           class="dropdown-item">
+
+                                                            <i class="bi bi-pencil text-warning me-2"></i>
+
+                                                            Edit Department
+
+                                                        </a>
+
+                                                    </li>
+                                                }
+
+
+                                                <!-- ACTIVATE / DEACTIVATE -->
+
+                                                @if (User.HasClaim(
+                                                    "Permission",
+                                                    "Department.Edit"))
+                                                {
+                                                    <li>
+
+                                                        <form asp-controller="Departments"
+                                                              asp-action="ToggleStatus"
+                                                              asp-route-id="@department.Id"
+                                                              method="post"
+                                                              class="m-0">
+
+                                                            @Html.AntiForgeryToken()
+
+                                                            @if (department.IsActive)
+                                                            {
+                                                                <button type="submit"
+                                                                        class="dropdown-item"
+                                                                        onclick="return confirm('Are you sure you want to deactivate this department?');">
+
+                                                                    <i class="bi bi-toggle-off text-warning me-2"></i>
+
+                                                                    Deactivate Department
+
+                                                                </button>
+                                                            }
+                                                            else
+                                                            {
+                                                                <button type="submit"
+                                                                        class="dropdown-item"
+                                                                        onclick="return confirm('Are you sure you want to activate this department?');">
+
+                                                                    <i class="bi bi-toggle-on text-success me-2"></i>
+
+                                                                    Activate Department
+
+                                                                </button>
+                                                            }
+
+                                                        </form>
+
+                                                    </li>
+                                                }
+
+
+                                                <!-- DIVIDER -->
+
+                                                @if (User.HasClaim(
+                                                    "Permission",
+                                                    "Department.Delete"))
+                                                {
+                                                    <li>
+                                                        <hr class="dropdown-divider" />
+                                                    </li>
+                                                }
+
+
+                                                <!-- DELETE -->
+
+                                                @if (User.HasClaim(
+                                                    "Permission",
+                                                    "Department.Delete"))
+                                                {
+                                                    <li>
+
+                                                        <a asp-controller="Departments"
+                                                           asp-action="Delete"
+                                                           asp-route-id="@department.Id"
+                                                           class="dropdown-item text-danger"
+                                                           onclick="return confirm('Are you sure you want to delete this department?');">
+
+                                                            <i class="bi bi-trash me-2"></i>
+
+                                                            Delete Department
+
+                                                        </a>
+
+                                                    </li>
+                                                }
+
+                                            </ul>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                                serialNumber++;
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <!-- =========================================================
+                     EMPTY STATE
+                     ========================================================= -->
+
+                <div class="text-center py-5 px-3">
+
+                    <div class="mb-3">
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    text-primary
+                                    d-inline-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:80px;height:80px;">
+
+                            <i class="bi bi-diagram-3"
+                               style="font-size:2.5rem;">
+                            </i>
+
+                        </div>
+
+                    </div>
+
+                    <h5 class="fw-bold">
+                        No Departments Found
+                    </h5>
+
+                    <p class="text-muted mb-4">
+
+                        No departments match the current search or filter.
+
+                    </p>
+
+                    @if (User.HasClaim(
+                        "Permission",
+                        "Department.Create"))
+                    {
+                        <a asp-controller="Departments"
+                           asp-action="Create"
+                           class="btn btn-primary">
+
+                            <i class="bi bi-plus-circle me-1"></i>
+
+                            Add Department
+
+                        </a>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

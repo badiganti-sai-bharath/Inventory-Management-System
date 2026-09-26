@@ -1,0 +1,536 @@
+@model InventoryManagementSystem.Models.User
+
+@{
+    ViewData["Title"] = "User Details";
+
+    var fullName = $"{Model.FirstName} {Model.LastName}".Trim();
+
+    var canEdit = User.HasClaim("Permission", "User.Edit");
+    var canDelete = User.HasClaim("Permission", "User.Delete");
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-person-vcard text-primary me-2"></i>
+                User Details
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Complete information about this user.
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+
+            @if (canEdit)
+            {
+                <a asp-controller="Users"
+                   asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-pencil me-1"></i>
+                    Edit
+
+                </a>
+            }
+
+            <a asp-controller="Users"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Users
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- USER INFORMATION -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-primary text-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="mb-0">
+
+                    <i class="bi bi-person-badge me-2"></i>
+                    User Information
+
+                </h5>
+
+
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-light text-success">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Active
+
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-light text-secondary">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Inactive
+
+                    </span>
+                }
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <!-- EMPLOYEE ID -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Employee ID
+                    </h6>
+
+                    <p class="fw-bold mb-0">
+
+                        @(string.IsNullOrWhiteSpace(Model.EmployeeId)
+                            ? "N/A"
+                            : Model.EmployeeId)
+
+                    </p>
+
+                </div>
+
+
+                <!-- FULL NAME -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Full Name
+                    </h6>
+
+                    <p class="fw-bold mb-0">
+                        @fullName
+                    </p>
+
+                </div>
+
+
+                <!-- EMAIL -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Email Address
+                    </h6>
+
+                    <p class="mb-0">
+
+                        <i class="bi bi-envelope text-primary me-1"></i>
+                        @Model.Email
+
+                    </p>
+
+                </div>
+
+
+                <!-- USERNAME -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Username
+                    </h6>
+
+                    <p class="mb-0">
+
+                        <i class="bi bi-at text-primary me-1"></i>
+                        @Model.Username
+
+                    </p>
+
+                </div>
+
+
+                <!-- ROLE -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Role
+                    </h6>
+
+                    <p class="mb-0">
+
+                        @if (Model.Role?.Name == "Asset Manager")
+                        {
+                            <span class="badge bg-primary">
+
+                                <i class="bi bi-shield-check me-1"></i>
+                                Asset Manager
+
+                            </span>
+                        }
+                        else if (Model.Role?.Name == "Inventory Executive")
+                        {
+                            <span class="badge bg-success">
+
+                                <i class="bi bi-briefcase me-1"></i>
+                                Inventory Executive
+
+                            </span>
+                        }
+                        else if (Model.Role?.Name == "User")
+                        {
+                            <span class="badge bg-secondary">
+
+                                <i class="bi bi-person me-1"></i>
+                                User
+
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-dark">
+
+                                @(Model.Role?.Name ?? "No Role")
+
+                            </span>
+                        }
+
+                    </p>
+
+                </div>
+
+
+                <!-- DEPARTMENT -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Department
+                    </h6>
+
+                    <p class="mb-0">
+
+                        <i class="bi bi-building text-primary me-1"></i>
+
+                        @(string.IsNullOrWhiteSpace(Model.Department)
+                            ? "Not assigned"
+                            : Model.Department)
+
+                    </p>
+
+                </div>
+
+
+                <!-- MOBILE -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Mobile Number
+                    </h6>
+
+                    <p class="mb-0">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.MobileNumber))
+                        {
+                            <i class="bi bi-telephone text-primary me-1"></i>
+                            @Model.MobileNumber
+                        }
+                        else
+                        {
+                            <span class="text-muted">
+                                Not provided
+                            </span>
+                        }
+
+                    </p>
+
+                </div>
+
+
+                <!-- ACCOUNT STATUS -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Account Status
+                    </h6>
+
+                    <p class="mb-0">
+
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">
+
+                                <i class="bi bi-check-circle me-1"></i>
+                                Active
+
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+
+                                <i class="bi bi-x-circle me-1"></i>
+                                Inactive
+
+                            </span>
+                        }
+
+                    </p>
+
+                </div>
+
+
+                <!-- CREATED DATE -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Created Date
+                    </h6>
+
+                    <p class="mb-0">
+
+                        <i class="bi bi-calendar-plus text-primary me-1"></i>
+
+                        @Model.CreatedDate.ToString("dd-MM-yyyy HH:mm")
+
+                    </p>
+
+                </div>
+
+
+                <!-- UPDATED DATE -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        Last Updated
+                    </h6>
+
+                    <p class="mb-0">
+
+                        <i class="bi bi-clock-history text-primary me-1"></i>
+
+                        @(Model.UpdatedDate.HasValue
+                            ? Model.UpdatedDate.Value.ToString("dd-MM-yyyy HH:mm")
+                            : "Not updated")
+
+                    </p>
+
+                </div>
+
+
+                <!-- USER ID -->
+                <div class="col-md-6 col-lg-4">
+
+                    <h6 class="text-muted mb-1">
+                        System User ID
+                    </h6>
+
+                    <p class="mb-0">
+
+                        <span class="badge bg-light text-dark border">
+                            #@Model.Id
+                        </span>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSIGNED ASSETS -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="mb-0 fw-bold">
+
+                    <i class="bi bi-box-seam text-primary me-2"></i>
+                    Assigned Assets
+
+                </h5>
+
+
+                <span class="badge bg-light text-dark border">
+
+                    @(Model.AssetAssignments?.Count ?? 0)
+                    Assignment(s)
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (Model.AssetAssignments == null ||
+                 !Model.AssetAssignments.Any())
+            {
+                <div class="p-4">
+
+                    <div class="alert alert-info mb-0">
+
+                        <i class="bi bi-info-circle me-2"></i>
+
+                        No assets have been assigned to this user.
+
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="px-3">
+                                    Asset Code
+                                </th>
+
+                                <th>
+                                    Asset Name
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    Assignment Date
+                                </th>
+
+                                <th>
+                                    Return Date
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var assignment in Model.AssetAssignments)
+                            {
+                                <tr>
+
+                                    <!-- ASSET CODE -->
+                                    <td class="px-3">
+
+                                        <strong>
+                                            @(assignment.Asset?.AssetCode ?? "N/A")
+                                        </strong>
+
+                                    </td>
+
+
+                                    <!-- ASSET NAME -->
+                                    <td>
+
+                                        @(assignment.Asset?.Name ?? "Unknown Asset")
+
+                                    </td>
+
+
+                                    <!-- CATEGORY -->
+                                    <td>
+
+                                        @(assignment.Asset?.Category?.Name
+                                            ?? "Not assigned")
+
+                                    </td>
+
+
+                                    <!-- ASSIGNMENT DATE -->
+                                    <td>
+
+                                        @assignment.AssignmentDate.ToString(
+                                            "dd-MM-yyyy HH:mm")
+
+                                    </td>
+
+
+                                    <!-- RETURN DATE -->
+                                    <td>
+
+                                        @(assignment.ReturnDate.HasValue
+                                            ? assignment.ReturnDate.Value.ToString(
+                                                "dd-MM-yyyy HH:mm")
+                                            : "-")
+
+                                    </td>
+
+
+                                    <!-- STATUS -->
+                                    <td>
+
+                                        @if (assignment.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Active
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+
+                                                <i class="bi bi-arrow-return-left me-1"></i>
+                                                Returned
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,601 @@
+@{
+    ViewData["Title"] = "Inventory Executive Dashboard";
+
+    // =====================================================
+    // DASHBOARD DATA
+    // =====================================================
+
+    int totalAssets =
+        ViewBag.TotalAssets ?? 0;
+
+    int totalCategories =
+        ViewBag.TotalCategories ?? 0;
+
+    int unreadNotifications =
+        ViewBag.UnreadNotifications ?? 0;
+
+    int availableAssets =
+        ViewBag.AvailableAssets ?? 0;
+
+    int assignedAssets =
+        ViewBag.AssignedAssets ?? 0;
+
+    int maintenanceAssets =
+        ViewBag.MaintenanceAssets ?? 0;
+
+    int retiredAssets =
+        ViewBag.RetiredAssets ?? 0;
+}
+
+
+<div class="container-fluid py-4">
+
+    <!-- ================================================= -->
+    <!-- HEADER -->
+    <!-- ================================================= -->
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+
+            <h1 class="fw-bold">
+                Inventory Executive Dashboard
+            </h1>
+
+            <p class="text-muted mb-1">
+                Welcome, @User.Identity?.Name
+            </p>
+
+            <span class="badge bg-success">
+                Inventory Executive
+            </span>
+
+        </div>
+
+        <div>
+
+            <i class="bi bi-boxes"
+               style="font-size: 50px;">
+            </i>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- SUMMARY CARDS -->
+    <!-- ================================================= -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- ================================================= -->
+        <!-- TOTAL ASSETS -->
+        <!-- ================================================= -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <a asp-controller="Assets"
+               asp-action="Index"
+               class="text-decoration-none text-dark">
+
+                <div class="card shadow-sm border-0 h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex
+                                    justify-content-between">
+
+                            <div>
+
+                                <h6 class="text-muted">
+                                    Total Assets
+                                </h6>
+
+                                <h2 class="fw-bold">
+                                    @totalAssets
+                                </h2>
+
+                            </div>
+
+                            <i class="bi bi-box-seam fs-1">
+                            </i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- CATEGORIES -->
+        <!-- ================================================= -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <a asp-controller="Categories"
+               asp-action="Index"
+               class="text-decoration-none text-dark">
+
+                <div class="card shadow-sm border-0 h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex
+                                    justify-content-between">
+
+                            <div>
+
+                                <h6 class="text-muted">
+                                    Categories
+                                </h6>
+
+                                <h2 class="fw-bold">
+                                    @totalCategories
+                                </h2>
+
+                            </div>
+
+                            <i class="bi bi-grid fs-1">
+                            </i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- NOTIFICATIONS -->
+        <!-- ================================================= -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <a asp-controller="Notifications"
+               asp-action="Index"
+               class="text-decoration-none text-dark">
+
+                <div class="card shadow-sm border-0 h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex
+                                    justify-content-between">
+
+                            <div>
+
+                                <h6 class="text-muted">
+                                    Notifications
+                                </h6>
+
+                                <h2 class="fw-bold">
+                                    @unreadNotifications
+                                </h2>
+
+                                <small class="text-muted">
+                                    Unread notifications
+                                </small>
+
+                            </div>
+
+                            <i class="bi bi-bell fs-1">
+                            </i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- ASSET STATUS SUMMARY -->
+    <!-- ================================================= -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <h4 class="fw-bold mb-4">
+                Asset Status Overview
+            </h4>
+
+            <div class="row g-3">
+
+                <!-- AVAILABLE -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <a asp-controller="Assets"
+                       asp-action="Index"
+                       asp-route-status="Available"
+                       class="text-decoration-none">
+
+                        <div class="card border-0 bg-light h-100">
+
+                            <div class="card-body">
+
+                                <div class="d-flex
+                                            justify-content-between
+                                            align-items-center">
+
+                                    <div>
+
+                                        <h6 class="text-muted">
+                                            Available
+                                        </h6>
+
+                                        <h3 class="fw-bold text-success">
+                                            @availableAssets
+                                        </h3>
+
+                                    </div>
+
+                                    <i class="bi bi-check-circle
+                                              text-success fs-2">
+                                    </i>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+
+                <!-- ASSIGNED -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <a asp-controller="Assets"
+                       asp-action="Index"
+                       asp-route-status="Assigned"
+                       class="text-decoration-none">
+
+                        <div class="card border-0 bg-light h-100">
+
+                            <div class="card-body">
+
+                                <div class="d-flex
+                                            justify-content-between
+                                            align-items-center">
+
+                                    <div>
+
+                                        <h6 class="text-muted">
+                                            Assigned
+                                        </h6>
+
+                                        <h3 class="fw-bold text-primary">
+                                            @assignedAssets
+                                        </h3>
+
+                                    </div>
+
+                                    <i class="bi bi-person-check
+                                              text-primary fs-2">
+                                    </i>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+
+                <!-- UNDER MAINTENANCE -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <a asp-controller="Assets"
+                       asp-action="Index"
+                       asp-route-status="Under Maintenance"
+                       class="text-decoration-none">
+
+                        <div class="card border-0 bg-light h-100">
+
+                            <div class="card-body">
+
+                                <div class="d-flex
+                                            justify-content-between
+                                            align-items-center">
+
+                                    <div>
+
+                                        <h6 class="text-muted">
+                                            Under Maintenance
+                                        </h6>
+
+                                        <h3 class="fw-bold text-warning">
+                                            @maintenanceAssets
+                                        </h3>
+
+                                    </div>
+
+                                    <i class="bi bi-tools
+                                              text-warning fs-2">
+                                    </i>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+
+                <!-- RETIRED -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <a asp-controller="Assets"
+                       asp-action="Index"
+                       asp-route-status="Retired"
+                       class="text-decoration-none">
+
+                        <div class="card border-0 bg-light h-100">
+
+                            <div class="card-body">
+
+                                <div class="d-flex
+                                            justify-content-between
+                                            align-items-center">
+
+                                    <div>
+
+                                        <h6 class="text-muted">
+                                            Retired
+                                        </h6>
+
+                                        <h3 class="fw-bold text-secondary">
+                                            @retiredAssets
+                                        </h3>
+
+                                    </div>
+
+                                    <i class="bi bi-archive
+                                              text-secondary fs-2">
+                                    </i>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- INVENTORY OPERATIONS -->
+    <!-- ================================================= -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body">
+
+            <h4 class="fw-bold mb-4">
+                Inventory Operations
+            </h4>
+
+            <div class="row g-3">
+
+                <!-- ================================================= -->
+                <!-- VIEW INVENTORY -->
+                <!-- ================================================= -->
+
+                <div class="col-lg-4 col-md-6">
+
+                    <a asp-controller="Assets"
+                       asp-action="Index"
+                       class="btn btn-primary w-100">
+
+                        <i class="bi bi-boxes me-2"></i>
+
+                        View Inventory
+
+                    </a>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- CREATE ASSET -->
+                <!-- ================================================= -->
+
+                <div class="col-lg-4 col-md-6">
+
+                    <a asp-controller="Assets"
+                       asp-action="Create"
+                       class="btn btn-success w-100">
+
+                        <i class="bi bi-plus-circle me-2"></i>
+
+                        Create Asset
+
+                    </a>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- CATEGORIES -->
+                <!-- ================================================= -->
+
+                <div class="col-lg-4 col-md-6">
+
+                    <a asp-controller="Categories"
+                       asp-action="Index"
+                       class="btn btn-outline-primary w-100">
+
+                        <i class="bi bi-grid me-2"></i>
+
+                        Categories
+
+                    </a>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- REPORTS -->
+                <!-- ================================================= -->
+
+                <div class="col-lg-4 col-md-6">
+
+                    <a asp-controller="Reports"
+                       asp-action="Index"
+                       class="btn btn-outline-primary w-100">
+
+                        <i class="bi bi-file-earmark-bar-graph me-2"></i>
+
+                        Reports
+
+                    </a>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- PROFILE -->
+                <!-- ================================================= -->
+
+                <div class="col-lg-4 col-md-6">
+
+                    <a asp-controller="Profile"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary w-100">
+
+                        <i class="bi bi-person me-2"></i>
+
+                        My Profile
+
+                    </a>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- NOTIFICATIONS -->
+                <!-- ================================================= -->
+
+                <div class="col-lg-4 col-md-6">
+
+                    <a asp-controller="Notifications"
+                       asp-action="Index"
+                       class="btn btn-outline-warning w-100">
+
+                        <i class="bi bi-bell me-2"></i>
+
+                        Notifications
+
+                        @if (unreadNotifications > 0)
+                        {
+                            <span class="badge bg-danger ms-2">
+                                @unreadNotifications
+                            </span>
+                        }
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- ACCESS INFORMATION -->
+    <!-- ================================================= -->
+
+    <div class="alert alert-info mt-4">
+
+        <h5 class="fw-bold">
+            Your Access
+        </h5>
+
+        <p class="mb-2">
+            You can perform day-to-day inventory operations.
+        </p>
+
+        <ul class="mb-0">
+
+            <li>
+                Create inventory/assets
+            </li>
+
+            <li>
+                View inventory/assets
+            </li>
+
+            <li>
+                Update inventory/assets
+            </li>
+
+            <li>
+                Delete inventory/assets
+            </li>
+
+            <li>
+                Search and filter inventory
+            </li>
+
+            <li>
+                Generate and view inventory reports
+            </li>
+
+            <li>
+                View your profile
+            </li>
+
+            <li>
+                Change your password
+            </li>
+
+            <li>
+                View notifications
+            </li>
+
+        </ul>
+
+    </div>
+
+</div>

@@ -1,0 +1,537 @@
+@model InventoryManagementSystem.Models.Role
+
+@{
+    ViewData["Title"] = "Manage Permissions";
+
+    var allPermissions =
+        ViewBag.Permissions
+        as List<InventoryManagementSystem.Models.Permission>
+        ?? new List<InventoryManagementSystem.Models.Permission>();
+
+    var assignedIds =
+        Model.RolePermissions
+            .Select(x => x.PermissionId)
+            .ToHashSet();
+
+    var availablePermissions =
+        allPermissions
+            .Where(x => !assignedIds.Contains(x.Id))
+            .OrderBy(x => x.Name)
+            .ToList();
+
+    var canAssign =
+        User.HasClaim("Permission", "Permission.Create");
+
+    var canRemove =
+        User.HasClaim("Permission", "Permission.Delete");
+
+    var canCreatePermission =
+        User.HasClaim("Permission", "Permission.Create");
+}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-shield-check text-primary me-2"></i>
+                Manage Permissions
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Configure permissions for role:
+
+                <strong class="text-dark">
+                    @Model.Name
+                </strong>
+
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+
+            <a asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="btn btn-outline-primary">
+
+                <i class="bi bi-eye me-1"></i>
+                Role Details
+
+            </a>
+
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Roles
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ALERTS -->
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ROLE SUMMARY -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-8">
+
+                    <div class="d-flex align-items-center">
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    text-primary
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center
+                                    me-3"
+                             style="width:60px;height:60px;">
+
+                            <i class="bi bi-person-badge fs-3"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <h5 class="fw-bold mb-1">
+                                @Model.Name
+                            </h5>
+
+                            <p class="text-muted mb-0">
+
+                                @(string.IsNullOrWhiteSpace(Model.Description)
+                                    ? "No description available."
+                                    : Model.Description)
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4 mt-3 mt-md-0">
+
+                    <div class="row text-center">
+
+                        <div class="col-6">
+
+                            <div class="text-muted small">
+                                Assigned
+                            </div>
+
+                            <div class="fs-4 fw-bold text-success">
+                                @Model.RolePermissions.Count
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-6">
+
+                            <div class="text-muted small">
+                                Available
+                            </div>
+
+                            <div class="fs-4 fw-bold text-primary">
+                                @availablePermissions.Count
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- ASSIGNED PERMISSIONS -->
+
+        <div class="col-xl-7">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-header bg-white py-3">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center">
+
+                        <h5 class="fw-bold mb-0">
+
+                            <i class="bi bi-check-circle
+                                      text-success me-2"></i>
+
+                            Assigned Permissions
+
+                        </h5>
+
+
+                        <span class="badge bg-success">
+
+                            @Model.RolePermissions.Count
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card-body p-0">
+
+                    @if (Model.RolePermissions.Any())
+                    {
+                        <div class="table-responsive">
+
+                            <table class="table table-hover
+                                          align-middle mb-0">
+
+                                <thead class="table-light">
+
+                                    <tr>
+
+                                        <th class="px-3">
+                                            Permission
+                                        </th>
+
+                                        <th>
+                                            Description
+                                        </th>
+
+                                        @if (canRemove)
+                                        {
+                                            <th class="text-end px-3">
+                                                Action
+                                            </th>
+                                        }
+
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody>
+
+                                    @foreach (var item in Model.RolePermissions
+                                        .OrderBy(x => x.Permission?.Name))
+                                    {
+                                        <tr>
+
+                                            <td class="px-3">
+
+                                                <span class="badge bg-primary">
+
+                                                    <i class="bi bi-shield-check me-1"></i>
+
+                                                    @(item.Permission?.Name
+                                                        ?? "Unknown Permission")
+
+                                                </span>
+
+                                            </td>
+
+
+                                            <td class="text-muted">
+
+                                                @(string.IsNullOrWhiteSpace(
+                                                    item.Permission?.Description)
+                                                    ? "No description"
+                                                    : item.Permission.Description)
+
+                                            </td>
+
+
+                                            @if (canRemove)
+                                            {
+                                                <td class="text-end px-3">
+
+                                                    <form asp-action="RemovePermission"
+                                                          method="post"
+                                                          class="d-inline">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        <input type="hidden"
+                                                               name="roleId"
+                                                               value="@Model.Id" />
+
+                                                        <input type="hidden"
+                                                               name="permissionId"
+                                                               value="@item.PermissionId" />
+
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-danger"
+                                                                onclick="return confirm('Remove this permission from the role?');">
+
+                                                            <i class="bi bi-x-circle me-1"></i>
+                                                            Remove
+
+                                                        </button>
+
+                                                    </form>
+
+                                                </td>
+                                            }
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 px-3">
+
+                            <i class="bi bi-shield-x
+                                      text-muted fs-1"></i>
+
+                            <h5 class="fw-bold mt-3">
+                                No Permissions Assigned
+                            </h5>
+
+                            <p class="text-muted mb-0">
+
+                                This role currently has no permissions.
+
+                                @if (canAssign)
+                                {
+                                    <span>
+                                        Select a permission from the
+                                        available list to assign one.
+                                    </span>
+                                }
+
+                            </p>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- AVAILABLE PERMISSIONS -->
+
+        <div class="col-xl-5">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-header bg-white py-3">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center">
+
+                        <h5 class="fw-bold mb-0">
+
+                            <i class="bi bi-plus-circle
+                                      text-primary me-2"></i>
+
+                            Available Permissions
+
+                        </h5>
+
+
+                        <span class="badge bg-primary">
+
+                            @availablePermissions.Count
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    @if (availablePermissions.Any())
+                    {
+                        @foreach (var permission in availablePermissions)
+                        {
+                            <div class="border rounded p-3 mb-3">
+
+                                <div class="d-flex
+                                            justify-content-between
+                                            align-items-center
+                                            gap-3">
+
+                                    <div class="flex-grow-1">
+
+                                        <h6 class="fw-bold mb-1">
+
+                                            <i class="bi bi-key
+                                                      text-primary me-1"></i>
+
+                                            @permission.Name
+
+                                        </h6>
+
+
+                                        <p class="text-muted
+                                                  small mb-0">
+
+                                            @(string.IsNullOrWhiteSpace(
+                                                permission.Description)
+                                                ? "No description available."
+                                                : permission.Description)
+
+                                        </p>
+
+                                    </div>
+
+
+                                    @if (canAssign)
+                                    {
+                                        <form asp-action="AssignPermission"
+                                              method="post"
+                                              class="flex-shrink-0">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="roleId"
+                                                   value="@Model.Id" />
+
+                                            <input type="hidden"
+                                                   name="permissionId"
+                                                   value="@permission.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-primary"
+                                                    title="Assign permission">
+
+                                                <i class="bi bi-plus-lg"></i>
+
+                                            </button>
+
+                                        </form>
+                                    }
+
+                                </div>
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+
+                            <i class="bi bi-check2-all
+                                      text-success fs-1"></i>
+
+                            <h6 class="fw-bold mt-3">
+                                All Permissions Assigned
+                            </h6>
+
+                            <p class="text-muted small mb-0">
+
+                                There are no additional permissions
+                                available for this role.
+
+                            </p>
+
+                        </div>
+                    }
+
+
+                    <!-- CREATE PERMISSION -->
+
+                    @if (canCreatePermission)
+                    {
+                        <div class="border-top pt-3 mt-3">
+
+                            <div class="d-grid">
+
+                                <a asp-action="CreatePermission"
+                                   class="btn btn-outline-primary">
+
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Create New Permission
+
+                                </a>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

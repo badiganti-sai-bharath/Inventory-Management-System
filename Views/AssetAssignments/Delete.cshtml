@@ -1,0 +1,373 @@
+@model InventoryManagementSystem.Models.AssetAssignment
+
+@{
+    ViewData["Title"] = "Delete Assignment";
+
+    var assetName = Model.Asset?.Name ?? "N/A";
+    var assetCode = Model.Asset?.AssetCode ?? "N/A";
+
+    var userName = Model.User != null
+        ? $"{Model.User.FirstName} {Model.User.LastName}"
+        : "N/A";
+
+    var userEmail = Model.User?.Email ?? "N/A";
+    var roleName = Model.User?.Role?.Name ?? "N/A";
+
+    bool isActive = Model.IsActive;
+    bool canDelete = !isActive;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1 text-danger">
+
+                <i class="bi bi-trash me-2"></i>
+                Delete Assignment
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Remove a returned asset assignment record.
+            </p>
+
+        </div>
+
+
+        <a asp-controller="AssetAssignments"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Assignments
+
+        </a>
+
+    </div>
+
+
+    <!-- MAIN CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header
+                    @(canDelete ? "bg-danger" : "bg-warning")
+                    text-white py-3">
+
+            <h5 class="mb-0 fw-bold">
+
+                @if (canDelete)
+                {
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span>Confirm Assignment Deletion</span>
+                }
+                else
+                {
+                    <i class="bi bi-shield-exclamation me-2"></i>
+                    <span>Assignment Cannot Be Deleted</span>
+                }
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            @if (canDelete)
+            {
+                <!-- DELETE WARNING -->
+                <div class="alert alert-danger">
+
+                    <div class="d-flex">
+
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                        <div>
+
+                            <strong>
+                                Are you sure you want to permanently delete this assignment record?
+                            </strong>
+
+                            <p class="mb-0 mt-1">
+                                This action cannot be undone.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <!-- ACTIVE ASSIGNMENT WARNING -->
+                <div class="alert alert-warning">
+
+                    <div class="d-flex">
+
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                        <div>
+
+                            <strong>
+                                This assignment cannot be deleted.
+                            </strong>
+
+                            <p class="mb-0 mt-1">
+                                The assignment is currently active.
+                                Return the asset first before deleting its assignment history.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+
+            <!-- ASSIGNMENT DETAILS -->
+            <div class="card border-0 bg-light">
+
+                <div class="card-body">
+
+                    <h6 class="fw-bold mb-4">
+
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Assignment Information
+
+                    </h6>
+
+
+                    <div class="row g-4">
+
+                        <!-- ASSET CODE -->
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Asset Code
+                            </label>
+
+                            <div class="form-control bg-white">
+                                @assetCode
+                            </div>
+
+                        </div>
+
+
+                        <!-- ASSET NAME -->
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Asset Name
+                            </label>
+
+                            <div class="form-control bg-white">
+                                @assetName
+                            </div>
+
+                        </div>
+
+
+                        <!-- ASSIGNED USER -->
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Assigned To
+                            </label>
+
+                            <div class="form-control bg-white">
+                                @userName
+                            </div>
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                User Email
+                            </label>
+
+                            <div class="form-control bg-white">
+                                @userEmail
+                            </div>
+
+                        </div>
+
+
+                        <!-- ROLE -->
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Role
+                            </label>
+
+                            <div class="form-control bg-white">
+                                @roleName
+                            </div>
+
+                        </div>
+
+
+                        <!-- ASSIGNMENT DATE -->
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Assignment Date
+                            </label>
+
+                            <div class="form-control bg-white">
+
+                                @Model.AssignmentDate.ToString(
+                                    "dd MMM yyyy, hh:mm tt")
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- RETURN DATE -->
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Return Date
+                            </label>
+
+                            <div class="form-control bg-white">
+
+                                @if (Model.ReturnDate.HasValue)
+                                {
+                                    @Model.ReturnDate.Value.ToString(
+                                        "dd MMM yyyy, hh:mm tt")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Not returned
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- STATUS -->
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Assignment Status
+                            </label>
+
+                            <div class="pt-2">
+
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-arrow-return-left me-1"></i>
+                                        Returned
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- REMARKS -->
+                        <div class="col-12">
+
+                            <label class="form-label fw-semibold">
+                                Remarks
+                            </label>
+
+                            <div class="form-control bg-white"
+                                 style="min-height: 90px;">
+
+                                @if (!string.IsNullOrWhiteSpace(Model.Remarks))
+                                {
+                                    @Model.Remarks
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        No remarks provided.
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+            <div class="d-flex justify-content-end gap-2 mt-4">
+
+                <a asp-controller="AssetAssignments"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+
+                </a>
+
+
+                @if (canDelete)
+                {
+                    <form asp-controller="AssetAssignments"
+                          asp-action="Delete"
+                          method="post"
+                          onsubmit="return confirm('Are you sure you want to permanently delete this assignment record?');">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               asp-for="Id" />
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            <i class="bi bi-trash me-1"></i>
+                            Delete Assignment
+
+                        </button>
+
+                    </form>
+                }
+                else
+                {
+                    <span class="btn btn-secondary disabled">
+
+                        <i class="bi bi-lock me-1"></i>
+                        Delete Not Available
+
+                    </span>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

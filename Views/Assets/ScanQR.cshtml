@@ -1,0 +1,279 @@
+@{
+    ViewData["Title"] = "Scan Asset QR";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h3 class="mb-0">
+                <i class="bi bi-qr-code-scan"></i>
+                Scan Asset QR Code
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <div id="reader" style="width:100%; max-width:500px; margin:auto;">
+            </div>
+
+            <div id="scanStatus"
+                 class="alert alert-info mt-3 text-center">
+                Point your camera at an Asset QR code.
+            </div>
+
+            <div id="assetResult"
+                 class="mt-4"
+                 style="display:none;">
+
+                <h4 class="mb-3">Asset Details</h4>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <strong>Asset Code:</strong>
+                        <span id="assetCode"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <strong>Asset Name:</strong>
+                        <span id="assetName"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <strong>Category:</strong>
+                        <span id="category"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <strong>Department:</strong>
+                        <span id="department"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <strong>Serial Number:</strong>
+                        <span id="serialNumber"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <strong>Status:</strong>
+                        <span id="status"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <strong>Location:</strong>
+                        <span id="location"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <strong>Vendor:</strong>
+                        <span id="vendor"></span>
+                    </div>
+
+                </div>
+
+                <a id="detailsLink"
+                   class="btn btn-primary mt-3">
+                    View Full Asset Details
+                </a>
+
+                <button type="button"
+                        class="btn btn-secondary mt-3"
+                        onclick="scanAgain()">
+                    Scan Another Asset
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+
+    let html5QrCode;
+    let scannerStarted = false;
+
+    function startScanner() {
+
+        html5QrCode = new Html5Qrcode("reader");
+
+        const config = {
+            fps: 10,
+            qrbox: {
+                width: 250,
+                height: 250
+            }
+        };
+
+        html5QrCode.start(
+            {
+                facingMode: "environment"
+            },
+            config,
+            onScanSuccess,
+            onScanFailure
+        )
+        .then(() => {
+
+            scannerStarted = true;
+
+            document.getElementById("scanStatus").className =
+                "alert alert-success mt-3 text-center";
+
+            document.getElementById("scanStatus").innerText =
+                "Scanner is active. Point the camera at the QR code.";
+
+        })
+        .catch(error => {
+
+            console.error(error);
+
+            document.getElementById("scanStatus").className =
+                "alert alert-danger mt-3 text-center";
+
+            document.getElementById("scanStatus").innerText =
+                "Unable to access the camera. Please allow camera permission.";
+
+        });
+    }
+
+
+    function onScanSuccess(decodedText, decodedResult) {
+
+        console.log("QR Code:", decodedText);
+
+        if (scannerStarted) {
+
+            html5QrCode.stop()
+                .then(() => {
+                    scannerStarted = false;
+                })
+                .catch(error => {
+                    console.error(error);
+                });
+        }
+
+        findAsset(decodedText);
+    }
+
+
+    function onScanFailure(error) {
+
+        // Ignore continuous scanning errors.
+    }
+
+
+    function findAsset(assetCode) {
+
+        document.getElementById("scanStatus").className =
+            "alert alert-warning mt-3 text-center";
+
+        document.getElementById("scanStatus").innerText =
+            "Searching for asset...";
+
+
+        fetch(
+            '@Url.Action("IdentifyByQR", "Assets")?code='
+            + encodeURIComponent(assetCode)
+        )
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error("Asset not found");
+            }
+
+            return response.json();
+        })
+        .then(data => {
+
+            if (!data.success) {
+                throw new Error(data.message);
+            }
+
+            displayAsset(data);
+
+        })
+        .catch(error => {
+
+            console.error(error);
+
+            document.getElementById("scanStatus").className =
+                "alert alert-danger mt-3 text-center";
+
+            document.getElementById("scanStatus").innerText =
+                "Asset not found. Please scan a valid AssetNexus QR code.";
+
+        });
+    }
+
+
+    function displayAsset(asset) {
+
+        document.getElementById("scanStatus").className =
+            "alert alert-success mt-3 text-center";
+
+        document.getElementById("scanStatus").innerText =
+            "Asset identified successfully!";
+
+
+        document.getElementById("assetCode").innerText =
+            asset.assetCode || "-";
+
+        document.getElementById("assetName").innerText =
+            asset.name || "-";
+
+        document.getElementById("category").innerText =
+            asset.category || "-";
+
+        document.getElementById("department").innerText =
+            asset.department || "-";
+
+        document.getElementById("serialNumber").innerText =
+            asset.serialNumber || "-";
+
+        document.getElementById("status").innerText =
+            asset.status || "-";
+
+        document.getElementById("location").innerText =
+            asset.location || "-";
+
+        document.getElementById("vendor").innerText =
+            asset.vendor || "-";
+
+
+        document.getElementById("detailsLink").href =
+            '@Url.Action("Details", "Assets")/' + asset.id;
+
+
+        document.getElementById("assetResult").style.display =
+            "block";
+    }
+
+
+    function scanAgain() {
+
+        document.getElementById("assetResult").style.display =
+            "none";
+
+        document.getElementById("scanStatus").className =
+            "alert alert-info mt-3 text-center";
+
+        document.getElementById("scanStatus").innerText =
+            "Point your camera at an Asset QR code.";
+
+        startScanner();
+    }
+
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+            startScanner();
+        }
+    );
+
+</script>

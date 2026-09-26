@@ -1,0 +1,566 @@
+@model InventoryManagementSystem.Models.InventoryManager
+
+@{
+    ViewData["Title"] = "Inventory Executive Details";
+
+    var user = Model.User;
+
+    bool isActive =
+        Model.IsActive &&
+        user != null &&
+        user.IsActive;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ===================================================== -->
+    <!-- HEADER -->
+    <!-- ===================================================== -->
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                Inventory Executive Details
+            </h2>
+
+            <p class="text-muted mb-0">
+                View complete account information.
+            </p>
+        </div>
+
+        <div class="mt-3 mt-md-0">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+
+                Back to Inventory Executives
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    @if (user == null)
+    {
+        <div class="alert alert-danger">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            The user information associated with this
+            Inventory Executive account could not be found.
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- ================================================= -->
+            <!-- PROFILE CARD -->
+            <!-- ================================================= -->
+
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body text-center p-4">
+
+                        <!-- PROFILE ICON -->
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    text-primary
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center
+                                    mx-auto
+                                    mb-3"
+                             style="width:90px;height:90px;">
+
+                            <span class="fs-1 fw-bold">
+
+                                @if (!string.IsNullOrWhiteSpace(user.FirstName))
+                                {
+                                    @user.FirstName.Substring(0, 1).ToUpper()
+                                }
+                                else
+                                {
+                                    <text>U</text>
+                                }
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- NAME -->
+
+                        <h4 class="fw-bold mb-1">
+
+                            @user.FirstName
+                            @user.LastName
+
+                        </h4>
+
+
+                        <!-- ROLE -->
+
+                        <p class="text-muted mb-3">
+
+                            Inventory Executive
+
+                        </p>
+
+
+                        <!-- STATUS -->
+
+                        @if (isActive)
+                        {
+                            <span class="badge bg-success px-3 py-2">
+
+                                <i class="bi bi-check-circle me-1"></i>
+
+                                Active
+
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary px-3 py-2">
+
+                                <i class="bi bi-x-circle me-1"></i>
+
+                                Inactive
+
+                            </span>
+                        }
+
+
+                        <hr class="my-4" />
+
+
+                        <!-- EMPLOYEE ID -->
+
+                        <div class="text-start">
+
+                            <small class="text-muted d-block">
+                                Employee ID
+                            </small>
+
+                            <span class="fw-semibold">
+                                @user.EmployeeId
+                            </span>
+
+                        </div>
+
+
+                        <div class="text-start mt-3">
+
+                            <small class="text-muted d-block">
+                                Account Created
+                            </small>
+
+                            <span class="fw-semibold">
+
+                                @Model.CreatedDate.ToString(
+                                    "dd MMM yyyy, hh:mm tt")
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- ACCOUNT INFORMATION -->
+            <!-- ================================================= -->
+
+            <div class="col-lg-8">
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white border-0 py-3">
+
+                        <h5 class="fw-bold mb-0">
+
+                            <i class="bi bi-person-vcard me-2"></i>
+
+                            Personal Information
+
+                        </h5>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <div class="row g-4">
+
+                            <!-- FIRST NAME -->
+
+                            <div class="col-md-6">
+
+                                <small class="text-muted d-block mb-1">
+                                    First Name
+                                </small>
+
+                                <span class="fw-semibold">
+                                    @user.FirstName
+                                </span>
+
+                            </div>
+
+
+                            <!-- LAST NAME -->
+
+                            <div class="col-md-6">
+
+                                <small class="text-muted d-block mb-1">
+                                    Last Name
+                                </small>
+
+                                <span class="fw-semibold">
+                                    @user.LastName
+                                </span>
+
+                            </div>
+
+
+                            <!-- EMAIL -->
+
+                            <div class="col-md-6">
+
+                                <small class="text-muted d-block mb-1">
+                                    Email Address
+                                </small>
+
+                                <span class="fw-semibold">
+                                    @user.Email
+                                </span>
+
+                            </div>
+
+
+                            <!-- MOBILE -->
+
+                            <div class="col-md-6">
+
+                                <small class="text-muted d-block mb-1">
+                                    Mobile Number
+                                </small>
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                    user.MobileNumber))
+                                {
+                                    <span class="fw-semibold">
+                                        @user.MobileNumber
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Not provided
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- ORGANISATIONAL INFORMATION -->
+                <!-- ================================================= -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white border-0 py-3">
+
+                        <h5 class="fw-bold mb-0">
+
+                            <i class="bi bi-building me-2"></i>
+
+                            Organisational Information
+
+                        </h5>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <div class="row g-4">
+
+                            <!-- USERNAME -->
+
+                            <div class="col-md-6">
+
+                                <small class="text-muted d-block mb-1">
+                                    Username
+                                </small>
+
+                                <span class="badge bg-light text-dark border">
+
+                                    @user.Username
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- DEPARTMENT -->
+
+                            <div class="col-md-6">
+
+                                <small class="text-muted d-block mb-1">
+                                    Department
+                                </small>
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                    user.Department))
+                                {
+                                    <span class="fw-semibold">
+                                        @user.Department
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        General
+                                    </span>
+                                }
+
+                            </div>
+
+
+                            <!-- ROLE -->
+
+                            <div class="col-md-6">
+
+                                <small class="text-muted d-block mb-1">
+                                    System Role
+                                </small>
+
+                                <span class="badge bg-primary">
+
+                                    Inventory Executive
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- ACCOUNT TYPE -->
+
+                            <div class="col-md-6">
+
+                                <small class="text-muted d-block mb-1">
+                                    Account Type
+                                </small>
+
+                                <span class="fw-semibold">
+                                    Inventory Executive
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- ACCOUNT STATUS -->
+                <!-- ================================================= -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white border-0 py-3">
+
+                        <h5 class="fw-bold mb-0">
+
+                            <i class="bi bi-shield-check me-2"></i>
+
+                            Account Status
+
+                        </h5>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <div class="d-flex
+                                    justify-content-between
+                                    align-items-center">
+
+                            <div>
+
+                                <h6 class="fw-bold mb-1">
+
+                                    @if (isActive)
+                                    {
+                                        <span>
+                                            Account is Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            Account is Inactive
+                                        </span>
+                                    }
+
+                                </h6>
+
+                                <p class="text-muted small mb-0">
+
+                                    @if (isActive)
+                                    {
+                                        <span>
+                                            This Inventory Executive can
+                                            currently sign in to AssetNexus.
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            This Inventory Executive cannot
+                                            currently sign in to AssetNexus.
+                                        </span>
+                                    }
+
+                                </p>
+
+                            </div>
+
+
+                            @if (isActive)
+                            {
+                                <span class="badge bg-success fs-6 px-3 py-2">
+
+                                    Active
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary fs-6 px-3 py-2">
+
+                                    Inactive
+
+                                </span>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- ACTIONS -->
+                <!-- ================================================= -->
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <!-- EDIT -->
+
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-pencil me-2"></i>
+
+                        Edit
+
+                    </a>
+
+
+                    <!-- ACTIVATE / DEACTIVATE -->
+
+                    <form asp-action="ToggleStatus"
+                          asp-route-id="@Model.Id"
+                          method="post"
+                          class="d-inline">
+
+                        @Html.AntiForgeryToken()
+
+                        @if (isActive)
+                        {
+                            <button type="submit"
+                                    class="btn btn-outline-warning"
+                                    onclick="return confirm('Are you sure you want to deactivate this Inventory Executive?');">
+
+                                <i class="bi bi-person-x me-2"></i>
+
+                                Deactivate
+
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="submit"
+                                    class="btn btn-outline-success"
+                                    onclick="return confirm('Activate this Inventory Executive account?');">
+
+                                <i class="bi bi-person-check me-2"></i>
+
+                                Activate
+
+                            </button>
+                        }
+
+                    </form>
+
+
+                    <!-- DELETE -->
+
+                    <a asp-action="Delete"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-outline-danger">
+
+                        <i class="bi bi-trash me-2"></i>
+
+                        Delete
+
+                    </a>
+
+
+                    <!-- BACK -->
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-arrow-left me-2"></i>
+
+                        Back
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

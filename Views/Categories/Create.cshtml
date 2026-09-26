@@ -1,0 +1,253 @@
+@model InventoryManagementSystem.Models.Category
+
+@{
+    ViewData["Title"] = "Add Category";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-plus-circle me-2"></i>
+                Add Category
+            </h2>
+
+            <p class="text-muted mb-0">
+                Create a new category for organisational assets.
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Categories
+        </a>
+
+    </div>
+
+    <!-- Form Card -->
+    <div class="row">
+
+        <div class="col-lg-8 col-xl-7">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-tag me-2 text-primary"></i>
+                        Category Information
+                    </h5>
+
+                    <small class="text-muted">
+                        Enter the details for the new asset category.
+                    </small>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <!-- Validation Summary -->
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"
+                             role="alert">
+                        </div>
+
+                        <!-- Category Name -->
+                        <div class="mb-4">
+
+                            <label asp-for="Name"
+                                   class="form-label fw-semibold">
+                                Category Name
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Example: Laptop"
+                                   autocomplete="off" />
+
+                            <div class="form-text">
+                                Enter a unique name for the category.
+                            </div>
+
+                            <span asp-validation-for="Name"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+
+                            <label asp-for="Description"
+                                   class="form-label fw-semibold">
+                                Description
+                            </label>
+
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="5"
+                                      placeholder="Enter a description for this category"></textarea>
+
+                            <div class="form-text">
+                                Provide a short description of the type of assets
+                                included in this category.
+                            </div>
+
+                            <span asp-validation-for="Description"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Active Status -->
+                        <div class="card bg-light border-0 mb-4">
+
+                            <div class="card-body">
+
+                                <div class="form-check">
+
+                                    <input asp-for="IsActive"
+                                           class="form-check-input"
+                                           type="checkbox" />
+
+                                    <label asp-for="IsActive"
+                                           class="form-check-label fw-semibold">
+                                        Active Category
+                                    </label>
+
+                                </div>
+
+                                <small class="text-muted d-block mt-1 ms-4">
+                                    Active categories can be selected when creating
+                                    or editing assets.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-check-lg me-1"></i>
+                                Save Category
+
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-x-lg me-1"></i>
+                                Cancel
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Information Card -->
+        <div class="col-lg-4 col-xl-5 mt-4 mt-lg-0">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-info-circle me-2 text-primary"></i>
+                        Category Guidelines
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex mb-3">
+
+                        <i class="bi bi-check-circle text-success fs-5 me-3"></i>
+
+                        <div>
+                            <strong>Use clear names</strong>
+                            <p class="text-muted small mb-0">
+                                Example: Laptop, Desktop, Printer, Monitor.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex mb-3">
+
+                        <i class="bi bi-check-circle text-success fs-5 me-3"></i>
+
+                        <div>
+                            <strong>Avoid duplicates</strong>
+                            <p class="text-muted small mb-0">
+                                Use an existing category instead of creating
+                                another category with the same purpose.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex mb-3">
+
+                        <i class="bi bi-check-circle text-success fs-5 me-3"></i>
+
+                        <div>
+                            <strong>Add a useful description</strong>
+                            <p class="text-muted small mb-0">
+                                Describe what type of organisational assets
+                                belong to the category.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex">
+
+                        <i class="bi bi-check-circle text-success fs-5 me-3"></i>
+
+                        <div>
+                            <strong>Keep inactive categories when needed</strong>
+                            <p class="text-muted small mb-0">
+                                Deactivate a category when it should no longer
+                                be used instead of immediately deleting it.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

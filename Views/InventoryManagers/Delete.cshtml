@@ -1,0 +1,433 @@
+@model InventoryManagementSystem.Models.InventoryManager
+
+@{
+    ViewData["Title"] = "Delete Inventory Executive";
+
+    var user = Model.User;
+
+    bool hasUser = user != null;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ===================================================== -->
+    <!-- HEADER -->
+    <!-- ===================================================== -->
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                Delete Inventory Executive
+            </h2>
+
+            <p class="text-muted mb-0">
+                Review the account before permanently deleting it.
+            </p>
+        </div>
+
+        <div class="mt-3 mt-md-0">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+
+                Back to Inventory Executives
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    @if (!hasUser)
+    {
+        <div class="alert alert-danger">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            The user account associated with this Inventory Executive
+            could not be found.
+
+        </div>
+    }
+    else
+    {
+        <div class="row justify-content-center">
+
+            <div class="col-xl-8 col-lg-9">
+
+                <!-- ================================================= -->
+                <!-- WARNING -->
+                <!-- ================================================= -->
+
+                <div class="alert alert-danger border-0 shadow-sm">
+
+                    <div class="d-flex align-items-start">
+
+                        <i class="bi bi-exclamation-triangle-fill
+                                  fs-4 me-3">
+                        </i>
+
+                        <div>
+
+                            <h5 class="fw-bold mb-1">
+                                Permanent Deletion
+                            </h5>
+
+                            <p class="mb-0">
+
+                                This action will permanently delete the
+                                Inventory Executive account and its associated
+                                user record. This action cannot be undone.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- ACCOUNT DETAILS -->
+                <!-- ================================================= -->
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-header bg-white border-0 py-4">
+
+                        <div class="d-flex align-items-center">
+
+                            <div class="rounded-circle
+                                        bg-danger
+                                        bg-opacity-10
+                                        p-3 me-3">
+
+                                <i class="bi bi-person-x
+                                          text-danger fs-4">
+                                </i>
+
+                            </div>
+
+                            <div>
+
+                                <h5 class="fw-bold mb-1">
+                                    Account to be deleted
+                                </h5>
+
+                                <p class="text-muted small mb-0">
+                                    Verify the information below.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="card-body p-4 p-md-5">
+
+                        <!-- PROFILE -->
+
+                        <div class="text-center mb-4">
+
+                            <div class="rounded-circle
+                                        bg-primary
+                                        bg-opacity-10
+                                        text-primary
+                                        d-flex
+                                        align-items-center
+                                        justify-content-center
+                                        mx-auto
+                                        mb-3"
+                                 style="width:80px;height:80px;">
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                    user!.FirstName))
+                                {
+                                    <span class="fs-2 fw-bold">
+
+                                        @user.FirstName
+                                            .Substring(0, 1)
+                                            .ToUpper()
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="fs-2 fw-bold">
+                                        U
+                                    </span>
+                                }
+
+                            </div>
+
+                            <h4 class="fw-bold mb-1">
+
+                                @user.FirstName
+                                @user.LastName
+
+                            </h4>
+
+                            <span class="badge bg-primary">
+
+                                Inventory Executive
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- INFORMATION -->
+                        <!-- ================================================= -->
+
+                        <div class="row g-3">
+
+                            <!-- EMPLOYEE ID -->
+
+                            <div class="col-md-6">
+
+                                <div class="border rounded-3 p-3">
+
+                                    <small class="text-muted d-block mb-1">
+                                        Employee ID
+                                    </small>
+
+                                    <span class="fw-semibold">
+                                        @user.EmployeeId
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- USERNAME -->
+
+                            <div class="col-md-6">
+
+                                <div class="border rounded-3 p-3">
+
+                                    <small class="text-muted d-block mb-1">
+                                        Username
+                                    </small>
+
+                                    <span class="fw-semibold">
+                                        @user.Username
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- EMAIL -->
+
+                            <div class="col-md-6">
+
+                                <div class="border rounded-3 p-3">
+
+                                    <small class="text-muted d-block mb-1">
+                                        Email
+                                    </small>
+
+                                    <span class="fw-semibold">
+                                        @user.Email
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- DEPARTMENT -->
+
+                            <div class="col-md-6">
+
+                                <div class="border rounded-3 p-3">
+
+                                    <small class="text-muted d-block mb-1">
+                                        Department
+                                    </small>
+
+                                    <span class="fw-semibold">
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            user.Department))
+                                        {
+                                            @user.Department
+                                        }
+                                        else
+                                        {
+                                            <text>General</text>
+                                        }
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- STATUS -->
+
+                            <div class="col-md-6">
+
+                                <div class="border rounded-3 p-3">
+
+                                    <small class="text-muted d-block mb-1">
+                                        Account Status
+                                    </small>
+
+                                    @if (Model.IsActive &&
+                                         user.IsActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Inactive
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- CREATED DATE -->
+
+                            <div class="col-md-6">
+
+                                <div class="border rounded-3 p-3">
+
+                                    <small class="text-muted d-block mb-1">
+                                        Created Date
+                                    </small>
+
+                                    <span class="fw-semibold">
+
+                                        @Model.CreatedDate.ToString(
+                                            "dd MMM yyyy")
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- DELETE WARNING -->
+                        <!-- ================================================= -->
+
+                        <div class="alert alert-warning mt-4 mb-0">
+
+                            <div class="d-flex align-items-start">
+
+                                <i class="bi bi-info-circle fs-5 me-2"></i>
+
+                                <div>
+
+                                    <strong>Before deleting</strong>
+
+                                    <p class="small mb-0 mt-1">
+
+                                        Make sure this Inventory Executive
+                                        does not have active asset
+                                        assignments. Accounts with active
+                                        assignments are protected from
+                                        deletion.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- ACTIONS -->
+                        <!-- ================================================= -->
+
+                        <div class="d-flex flex-wrap
+                                    justify-content-end
+                                    gap-2
+                                    mt-4">
+
+                            <a asp-action="Details"
+                               asp-route-id="@Model.Id"
+                               class="btn btn-outline-info">
+
+                                <i class="bi bi-eye me-1"></i>
+
+                                View Details
+
+                            </a>
+
+
+                            <a asp-action="Edit"
+                               asp-route-id="@Model.Id"
+                               class="btn btn-outline-primary">
+
+                                <i class="bi bi-pencil me-1"></i>
+
+                                Edit Instead
+
+                            </a>
+
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-x-lg me-1"></i>
+
+                                Cancel
+
+                            </a>
+
+
+                            <form asp-action="DeleteConfirmed"
+                                  asp-route-id="@Model.Id"
+                                  method="post"
+                                  class="d-inline">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-danger"
+                                        onclick="return confirm('This will permanently delete the Inventory Executive account. Are you absolutely sure?');">
+
+                                    <i class="bi bi-trash me-2"></i>
+
+                                    Permanently Delete
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

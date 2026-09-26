@@ -1,0 +1,1827 @@
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using InventoryManagementSystem.Data
+@inject ApplicationDbContext DbContext
+
+@{
+    var currentUserName = User.Identity?.Name ?? "User";
+    var currentUserEmail = User.FindFirstValue(ClaimTypes.Email) ?? "";
+    var currentUserRole = User.FindFirstValue(ClaimTypes.Role) ?? "User";
+
+    int currentUserId = 0;
+
+    var userIdClaim =
+        User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    if (!string.IsNullOrWhiteSpace(userIdClaim))
+    {
+        int.TryParse(userIdClaim, out currentUserId);
+    }
+
+    /*
+        ============================================================
+        NOTIFICATION DATA
+        ============================================================
+    */
+
+    int unreadNotifications = 0;
+
+    List<InventoryManagementSystem.Models.Notification>
+        recentNotifications = new();
+
+    if (currentUserId > 0)
+    {
+        unreadNotifications =
+            DbContext.Notifications
+                .Count(n =>
+                    n.UserId == currentUserId &&
+                    !n.IsRead);
+
+        recentNotifications =
+            DbContext.Notifications
+                .Where(n =>
+                    n.UserId == currentUserId)
+                .OrderByDescending(n => n.CreatedDate)
+                .Take(5)
+                .ToList();
+    }
+
+
+    /*
+        ============================================================
+        CURRENT ROUTE
+        ============================================================
+    */
+
+    string currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString()
+        ?? "";
+
+    string currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString()
+        ?? "";
+
+
+    bool IsActive(
+        string controller,
+        string? action = null)
+    {
+        if (!string.Equals(
+                currentController,
+                controller,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (action == null)
+        {
+            return true;
+        }
+
+        return string.Equals(
+            currentAction,
+            action,
+            StringComparison.OrdinalIgnoreCase);
+    }
+}
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        @ViewData["Title"] - AssetNexus
+    </title>
+
+
+    <!-- =========================================================
+         BOOTSTRAP
+         ========================================================= -->
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+
+
+    <!-- =========================================================
+         BOOTSTRAP ICONS
+         ========================================================= -->
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+
+    <!-- =========================================================
+         SITE CSS
+         ========================================================= -->
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+
+    <!-- =========================================================
+         CUSTOM LAYOUT CSS
+         ========================================================= -->
+
+    <style>
+
+        /* =========================================================
+           BASIC
+           ========================================================= */
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f7fb;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+
+        /* =========================================================
+           APPLICATION WRAPPER
+           ========================================================= */
+
+        .app-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-row {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+
+        /* =========================================================
+           SIDEBAR
+           ========================================================= */
+
+        .sidebar {
+            width: 78px;
+            min-width: 78px;
+
+            background: #ffffff;
+
+            border-right: 1px solid #e5e7eb;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            padding: 18px 0;
+
+            position: sticky;
+            top: 0;
+
+            height: 100vh;
+
+            overflow-y: auto;
+
+            z-index: 1000;
+        }
+
+
+        /* Hide scrollbar */
+
+        .sidebar::-webkit-scrollbar {
+            width: 0;
+        }
+
+
+        /* =========================================================
+           SIDEBAR LOGO
+           ========================================================= */
+
+        .sidebar-logo {
+            width: 48px;
+            height: 48px;
+
+            border-radius: 14px;
+
+            background: #0d6efd;
+
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 23px;
+            font-weight: 700;
+
+            margin-bottom: 18px;
+
+            box-shadow:
+                0 4px 12px
+                rgba(13, 110, 253, 0.25);
+        }
+
+
+        /* =========================================================
+           SIDEBAR NAVIGATION
+           ========================================================= */
+
+        .sidebar-nav {
+            width: 100%;
+
+            display: flex;
+            flex-direction: column;
+
+            align-items: center;
+        }
+
+
+        /* =========================================================
+           SIDEBAR LINKS
+           ========================================================= */
+
+        .sidebar .nav-link {
+            width: 52px;
+            height: 48px;
+
+            margin: 3px 0;
+
+            border-radius: 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #64748b;
+
+            text-decoration: none;
+
+            transition:
+                background-color 0.2s ease,
+                color 0.2s ease,
+                transform 0.2s ease;
+        }
+
+
+        .sidebar .nav-link i {
+            font-size: 20px;
+        }
+
+
+        /* Hover */
+
+        .sidebar .nav-link:hover {
+            background: #eef5ff;
+
+            color: #0d6efd;
+
+            transform: translateY(-1px);
+        }
+
+
+        /* Active */
+
+        .sidebar .nav-link.active {
+            background: #0d6efd;
+
+            color: #ffffff;
+
+            box-shadow:
+                0 4px 10px
+                rgba(13, 110, 253, 0.25);
+        }
+
+
+        /* Hide operation names */
+
+        .sidebar .nav-link-text {
+            display: none !important;
+        }
+
+
+        /* =========================================================
+           SIDEBAR GROUP SEPARATOR
+           ========================================================= */
+
+        .sidebar-group {
+            width: 52px;
+
+            border-top: 1px solid #e5e7eb;
+
+            margin: 9px 0;
+
+            padding-top: 7px;
+        }
+
+
+        /* =========================================================
+           TOP MAIN AREA
+           ========================================================= */
+
+        .main-area {
+            flex: 1;
+
+            min-width: 0;
+
+            display: flex;
+
+            flex-direction: column;
+        }
+
+
+        /* =========================================================
+           TOP NAVBAR
+           ========================================================= */
+
+        .top-navbar {
+            min-height: 70px;
+
+            background: #ffffff;
+
+            border-bottom: 1px solid #e5e7eb;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 28px;
+        }
+
+
+        /* =========================================================
+           BRAND
+           ========================================================= */
+
+        .brand-section {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+        }
+
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+
+            border-radius: 11px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #0d6efd;
+
+            color: white;
+
+            font-size: 20px;
+        }
+
+
+        .brand-name {
+            font-size: 21px;
+
+            font-weight: 700;
+
+            color: #172033;
+
+            margin: 0;
+        }
+
+
+        .brand-tagline {
+            font-size: 11px;
+
+            color: #8a94a6;
+
+            margin: 0;
+        }
+
+
+        /* =========================================================
+           TOP USER SECTION
+           ========================================================= */
+
+        .top-user-section {
+            display: flex;
+
+            align-items: center;
+
+            gap: 18px;
+        }
+
+
+        .top-user-info {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+        }
+
+
+        .top-user-avatar {
+            width: 40px;
+            height: 40px;
+
+            border-radius: 50%;
+
+            background: #eaf2ff;
+
+            color: #0d6efd;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-weight: 700;
+
+            font-size: 15px;
+        }
+
+
+        .top-user-details {
+            display: flex;
+
+            flex-direction: column;
+        }
+
+
+        .top-user-name {
+            font-size: 14px;
+
+            font-weight: 600;
+
+            color: #1f2937;
+        }
+
+
+        .top-user-email {
+            font-size: 11px;
+
+            color: #8a94a6;
+        }
+
+
+        .top-role {
+            font-size: 10px;
+
+            color: #0d6efd;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================================================
+           TOP NOTIFICATION
+           ========================================================= */
+
+        .top-notification {
+            position: relative;
+        }
+
+
+        .top-notification > a {
+            width: 40px;
+            height: 40px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            color: #64748b;
+
+            text-decoration: none;
+        }
+
+
+        .top-notification > a:hover {
+            background: #f1f5f9;
+
+            color: #0d6efd;
+        }
+
+
+        .top-notification > a i {
+            font-size: 19px;
+        }
+
+
+        /* =========================================================
+           NOTIFICATION BADGE
+           ========================================================= */
+
+        .notification-badge {
+            position: absolute;
+
+            top: 0;
+
+            right: -2px;
+
+            min-width: 17px;
+
+            height: 17px;
+
+            padding: 0 4px;
+
+            border-radius: 50px;
+
+            background: #dc3545;
+
+            color: #ffffff;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+        }
+
+
+        /* =========================================================
+           NOTIFICATION POPUP WRAPPER
+           ========================================================= */
+
+        .notification-popup-wrapper {
+            position: relative;
+        }
+
+
+        /* =========================================================
+           NOTIFICATION POPUP
+           ========================================================= */
+
+        .notification-popup {
+            position: absolute;
+
+            top: 48px;
+
+            right: -145px;
+
+            width: 370px;
+
+            background: #ffffff;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 14px;
+
+            box-shadow:
+                0 12px 35px
+                rgba(0, 0, 0, 0.15);
+
+            z-index: 3000;
+
+            opacity: 0;
+
+            visibility: hidden;
+
+            transform: translateY(-8px);
+
+            transition:
+                opacity 0.2s ease,
+                visibility 0.2s ease,
+                transform 0.2s ease;
+
+            overflow: hidden;
+        }
+
+
+        /* =========================================================
+           SHOW POPUP ON HOVER
+           ========================================================= */
+
+        .notification-popup-wrapper:hover
+        .notification-popup {
+            opacity: 1;
+
+            visibility: visible;
+
+            transform: translateY(0);
+        }
+
+
+        /* =========================================================
+           POPUP HEADER
+           ========================================================= */
+
+        .notification-popup-header {
+            padding: 15px 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            border-bottom: 1px solid #e5e7eb;
+
+            background: #ffffff;
+        }
+
+
+        .notification-popup-title {
+            font-size: 15px;
+
+            font-weight: 700;
+
+            color: #1f2937;
+        }
+
+
+        .notification-popup-count {
+            background: #dc3545;
+
+            color: #ffffff;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            padding: 3px 8px;
+
+            border-radius: 20px;
+        }
+
+
+        /* =========================================================
+           NOTIFICATION ITEM
+           ========================================================= */
+
+        .notification-item {
+            display: flex;
+
+            gap: 12px;
+
+            padding: 13px 16px;
+
+            text-decoration: none;
+
+            border-bottom: 1px solid #f1f5f9;
+
+            transition:
+                background-color 0.2s ease;
+        }
+
+
+        .notification-item:hover {
+            background: #f8fafc;
+        }
+
+
+        /* =========================================================
+           UNREAD NOTIFICATION
+           ========================================================= */
+
+        .notification-item.unread {
+            background: #f8fbff;
+        }
+
+
+        .notification-item.unread
+        .notification-item-title {
+            font-weight: 700;
+        }
+
+
+        /* =========================================================
+           NOTIFICATION ICON
+           ========================================================= */
+
+        .notification-item-icon {
+            width: 36px;
+            height: 36px;
+
+            min-width: 36px;
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            background: #eef5ff;
+
+            color: #0d6efd;
+
+            font-size: 16px;
+        }
+
+
+        /* =========================================================
+           NOTIFICATION CONTENT
+           ========================================================= */
+
+        .notification-item-content {
+            flex: 1;
+
+            min-width: 0;
+        }
+
+
+        .notification-item-title {
+            font-size: 13px;
+
+            color: #1f2937;
+
+            margin-bottom: 3px;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+        }
+
+
+        .notification-item-message {
+            font-size: 12px;
+
+            color: #64748b;
+
+            line-height: 1.4;
+
+            display: -webkit-box;
+
+            -webkit-line-clamp: 2;
+
+            -webkit-box-orient: vertical;
+
+            overflow: hidden;
+        }
+
+
+        .notification-item-time {
+            font-size: 10px;
+
+            color: #94a3b8;
+
+            margin-top: 4px;
+        }
+
+
+        /* =========================================================
+           EMPTY NOTIFICATIONS
+           ========================================================= */
+
+        .notification-empty {
+            padding: 30px 15px;
+
+            text-align: center;
+
+            color: #94a3b8;
+
+            font-size: 13px;
+        }
+
+
+        .notification-empty i {
+            display: block;
+
+            font-size: 30px;
+
+            margin-bottom: 8px;
+
+            color: #cbd5e1;
+        }
+
+
+        /* =========================================================
+           POPUP FOOTER
+           ========================================================= */
+
+        .notification-popup-footer {
+            padding: 12px;
+
+            text-align: center;
+
+            border-top: 1px solid #e5e7eb;
+
+            background: #ffffff;
+        }
+
+
+        .notification-popup-footer a {
+            color: #0d6efd;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            text-decoration: none;
+        }
+
+
+        .notification-popup-footer a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* =========================================================
+           LOGOUT BUTTON
+           ========================================================= */
+
+        .logout-btn {
+            border: none;
+
+            background: transparent;
+
+            color: #64748b;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 6px;
+
+            font-size: 13px;
+
+            font-weight: 500;
+
+            padding: 8px 10px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+        }
+
+
+        .logout-btn:hover {
+            background: #fff1f2;
+
+            color: #dc3545;
+        }
+
+
+        /* =========================================================
+           PAGE CONTENT
+           ========================================================= */
+
+        .page-content {
+            flex: 1;
+
+            padding: 25px;
+        }
+
+
+        /* =========================================================
+           FOOTER
+           ========================================================= */
+
+        .app-footer {
+            background: #ffffff;
+
+            border-top: 1px solid #e5e7eb;
+
+            padding: 12px 25px;
+
+            font-size: 12px;
+
+            color: #8a94a6;
+
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           RESPONSIVE
+           ========================================================= */
+
+        @@media (max-width: 768px) {
+
+            .sidebar {
+                width: 65px;
+
+                min-width: 65px;
+            }
+
+
+            .sidebar .nav-link {
+                width: 46px;
+
+                height: 45px;
+            }
+
+
+            .sidebar-group {
+                width: 46px;
+            }
+
+
+            .top-user-details {
+                display: none;
+            }
+
+
+            .brand-tagline {
+                display: none;
+            }
+
+
+            .top-navbar {
+                padding: 0 15px;
+            }
+
+
+            .page-content {
+                padding: 15px;
+            }
+
+
+            .logout-text {
+                display: none;
+            }
+
+
+            .notification-popup {
+                position: fixed;
+
+                top: 70px;
+
+                right: 10px;
+
+                left: 10px;
+
+                width: auto;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="app-wrapper">
+
+    <div class="app-row">
+
+
+        <!-- =====================================================
+             SIDEBAR
+             ===================================================== -->
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <aside class="sidebar">
+
+
+                <!-- =================================================
+                     ASSETNEXUS LOGO
+                     ================================================= -->
+
+                <div class="sidebar-logo"
+                     title="AssetNexus">
+
+                    <i class="bi bi-boxes"></i>
+
+                </div>
+
+
+                <nav class="sidebar-nav">
+
+
+                    <!-- =================================================
+                         DASHBOARD
+                         ================================================= -->
+
+                    @if (User.HasClaim(
+                        "Permission",
+                        "Dashboard.View"))
+                    {
+                        <a asp-controller="Dashboard"
+                           asp-action="Index"
+                           class="nav-link @(IsActive("Dashboard") ? "active" : "")"
+                           title="Dashboard">
+
+                            <i class="bi bi-speedometer2"></i>
+
+                            <span class="nav-link-text">
+                                Dashboard
+                            </span>
+
+                        </a>
+                    }
+
+
+                    <!-- =================================================
+                         ORGANISATION GROUP
+                         ================================================= -->
+
+                    @if (
+                        User.HasClaim(
+                            "Permission",
+                            "Organisation.View")
+                        ||
+                        User.HasClaim(
+                            "Permission",
+                            "Department.View")
+                    )
+                    {
+                        <div class="sidebar-group">
+
+
+                            <!-- Organisation -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "Organisation.View"))
+                            {
+                                <a asp-controller="Organisation"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("Organisation") ? "active" : "")"
+                                   title="Organisation">
+
+                                    <i class="bi bi-building"></i>
+
+                                    <span class="nav-link-text">
+                                        Organisation
+                                    </span>
+
+                                </a>
+                            }
+
+
+                            <!-- Departments -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "Department.View"))
+                            {
+                                <a asp-controller="Departments"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("Departments") ? "active" : "")"
+                                   title="Departments">
+
+                                    <i class="bi bi-diagram-3"></i>
+
+                                    <span class="nav-link-text">
+                                        Departments
+                                    </span>
+
+                                </a>
+                            }
+
+                        </div>
+                    }
+
+
+                    <!-- =================================================
+                         ASSET MANAGEMENT GROUP
+                         ================================================= -->
+
+                    @if (
+                        User.HasClaim(
+                            "Permission",
+                            "Asset.View")
+                        ||
+                        User.HasClaim(
+                            "Permission",
+                            "Category.View")
+                        ||
+                        User.HasClaim(
+                            "Permission",
+                            "Assignment.View")
+                        ||
+                        User.HasClaim(
+                            "Permission",
+                            "Transfer.View")
+                        ||
+                        User.HasClaim(
+                            "Permission",
+                            "Maintenance.View")
+                    )
+                    {
+                        <div class="sidebar-group">
+
+
+                            <!-- Assets -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "Asset.View"))
+                            {
+                                <a asp-controller="Assets"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("Assets") ? "active" : "")"
+                                   title="Assets">
+
+                                    <i class="bi bi-box-seam"></i>
+
+                                    <span class="nav-link-text">
+                                        Assets
+                                    </span>
+
+                                </a>
+                            }
+
+
+                            <!-- Categories -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "Category.View"))
+                            {
+                                <a asp-controller="Categories"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("Categories") ? "active" : "")"
+                                   title="Categories">
+
+                                    <i class="bi bi-grid-3x3-gap"></i>
+
+                                    <span class="nav-link-text">
+                                        Categories
+                                    </span>
+
+                                </a>
+                            }
+
+
+                            <!-- Asset Assignments -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "Assignment.View"))
+                            {
+                                <a asp-controller="AssetAssignments"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("AssetAssignments") ? "active" : "")"
+                                   title="Asset Assignments">
+
+                                    <i class="bi bi-link-45deg"></i>
+
+                                    <span class="nav-link-text">
+                                        Asset Assignments
+                                    </span>
+
+                                </a>
+                            }
+
+
+                            <!-- Asset Transfers -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "Transfer.View"))
+                            {
+                                <a asp-controller="AssetTransfers"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("AssetTransfers") ? "active" : "")"
+                                   title="Asset Transfers">
+
+                                    <i class="bi bi-arrow-left-right"></i>
+
+                                    <span class="nav-link-text">
+                                        Asset Transfers
+                                    </span>
+
+                                </a>
+                            }
+
+
+                            <!-- Maintenance -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "Maintenance.View"))
+                            {
+                                <a asp-controller="Maintenance"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("Maintenance") ? "active" : "")"
+                                   title="Maintenance">
+
+                                    <i class="bi bi-tools"></i>
+
+                                    <span class="nav-link-text">
+                                        Maintenance
+                                    </span>
+
+                                </a>
+                            }
+
+                        </div>
+                    }
+
+
+                    <!-- =================================================
+                         USER MANAGEMENT GROUP
+                         ================================================= -->
+
+                    @if (
+                        User.HasClaim(
+                            "Permission",
+                            "User.View")
+                        ||
+                        User.HasClaim(
+                            "Permission",
+                            "Permission.View")
+                    )
+                    {
+                        <div class="sidebar-group">
+
+
+                            <!-- Users -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "User.View"))
+                            {
+                                <a asp-controller="Users"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("Users") ? "active" : "")"
+                                   title="Users">
+
+                                    <i class="bi bi-people"></i>
+
+                                    <span class="nav-link-text">
+                                        Users
+                                    </span>
+
+                                </a>
+                            }
+
+
+                            <!-- Roles & Permissions -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "Permission.View"))
+                            {
+                                <a asp-controller="Roles"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("Roles") ? "active" : "")"
+                                   title="Roles & Permissions">
+
+                                    <i class="bi bi-shield-lock"></i>
+
+                                    <span class="nav-link-text">
+                                        Roles & Permissions
+                                    </span>
+
+                                </a>
+                            }
+
+                        </div>
+                    }
+
+
+                    <!-- =================================================
+                         COMMUNICATION GROUP
+                         ================================================= -->
+
+                    <div class="sidebar-group">
+
+                        <div class="notification-wrapper">
+
+                            <a asp-controller="Notifications"
+                               asp-action="Index"
+                               class="nav-link @(IsActive("Notifications") ? "active" : "")"
+                               title="Notifications">
+
+                                <i class="bi bi-bell"></i>
+
+                                @if (unreadNotifications > 0)
+                                {
+                                    <span class="notification-badge">
+
+                                        @(unreadNotifications > 99
+                                            ? "99+"
+                                            : unreadNotifications.ToString())
+
+                                    </span>
+                                }
+
+                                <span class="nav-link-text">
+                                    Notifications
+                                </span>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         REPORTS & AUDIT GROUP
+                         ================================================= -->
+
+                    @if (
+                        User.HasClaim(
+                            "Permission",
+                            "Report.View")
+                    )
+                    {
+                        <div class="sidebar-group">
+
+
+                            <!-- Reports -->
+
+                            <a asp-controller="Reports"
+                               asp-action="Index"
+                               class="nav-link @(IsActive("Reports") ? "active" : "")"
+                               title="Reports">
+
+                                <i class="bi bi-bar-chart-line"></i>
+
+                                <span class="nav-link-text">
+                                    Reports
+                                </span>
+
+                            </a>
+
+
+                            <!-- Audit Trail -->
+
+                            @if (User.HasClaim(
+                                "Permission",
+                                "User.View"))
+                            {
+                                <a asp-controller="AuditLogs"
+                                   asp-action="Index"
+                                   class="nav-link @(IsActive("AuditLogs") ? "active" : "")"
+                                   title="Audit Trail">
+
+                                    <i class="bi bi-journal-text"></i>
+
+                                    <span class="nav-link-text">
+                                        Audit Trail
+                                    </span>
+
+                                </a>
+                            }
+
+                        </div>
+                    }
+
+
+                    <!-- =================================================
+                         SYSTEM GROUP
+                         ================================================= -->
+
+                    <div class="sidebar-group">
+
+
+                        <!-- Access Information -->
+
+                        <a asp-controller="Dashboard"
+                           asp-action="AccessInformation"
+                           class="nav-link @(IsActive("Dashboard", "AccessInformation") ? "active" : "")"
+                           title="Access Information">
+
+                            <i class="bi bi-info-circle"></i>
+
+                            <span class="nav-link-text">
+                                Access Information
+                            </span>
+
+                        </a>
+
+
+                        <!-- Logout -->
+
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post"
+                              class="m-0 p-0">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="nav-link border-0 bg-transparent"
+                                    title="Logout">
+
+                                <i class="bi bi-box-arrow-right"></i>
+
+                                <span class="nav-link-text">
+                                    Logout
+                                </span>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </nav>
+
+            </aside>
+        }
+
+
+        <!-- =====================================================
+             MAIN AREA
+             ===================================================== -->
+
+        <div class="main-area">
+
+
+            <!-- =================================================
+                 TOP NAVBAR
+                 ================================================= -->
+
+            <header class="top-navbar">
+
+
+                <!-- =================================================
+                     BRAND
+                     ================================================= -->
+
+                <div class="brand-section">
+
+                    <div class="brand-icon">
+
+                        <i class="bi bi-boxes"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <div class="brand-name">
+                            AssetNexus
+                        </div>
+
+                        <div class="brand-tagline">
+                            One Nexus for Every Organisational Asset
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="top-user-section">
+
+
+                        <!-- =================================================
+                             NOTIFICATION BELL + HOVER POPUP
+                             ================================================= -->
+
+                        <div class="top-notification notification-popup-wrapper">
+
+
+                            <!-- Bell -->
+
+                            <a asp-controller="Notifications"
+                               asp-action="Index"
+                               title="Notifications">
+
+                                <i class="bi bi-bell"></i>
+
+
+                                @if (unreadNotifications > 0)
+                                {
+                                    <span class="notification-badge">
+
+                                        @(unreadNotifications > 99
+                                            ? "99+"
+                                            : unreadNotifications.ToString())
+
+                                    </span>
+                                }
+
+                            </a>
+
+
+                            <!-- =================================================
+                                 HOVER POPUP
+                                 ================================================= -->
+
+                            <div class="notification-popup">
+
+
+                                <!-- =================================================
+                                     POPUP HEADER
+                                     ================================================= -->
+
+                                <div class="notification-popup-header">
+
+                                    <span class="notification-popup-title">
+                                        Notifications
+                                    </span>
+
+
+                                    @if (unreadNotifications > 0)
+                                    {
+                                        <span class="notification-popup-count">
+
+                                            @unreadNotifications
+
+                                        </span>
+                                    }
+
+                                </div>
+
+
+                                <!-- =================================================
+                                     NOTIFICATION LIST
+                                     ================================================= -->
+
+                                @if (recentNotifications.Any())
+                                {
+                                    foreach (
+                                        var notification
+                                        in recentNotifications)
+                                    {
+
+                                        string notificationIcon =
+                                            notification.NotificationType
+                                                switch
+                                            {
+                                                "Asset Created"
+                                                    => "bi bi-plus-circle",
+
+                                                "Asset Updated"
+                                                    => "bi bi-pencil-square",
+
+                                                "Asset Deleted"
+                                                    => "bi bi-trash",
+
+                                                "Asset Activity"
+                                                    => "bi bi-box-seam",
+
+                                                _
+                                                    => "bi bi-info-circle"
+                                            };
+
+
+                                        <a asp-controller="Notifications"
+                                           asp-action="Index"
+                                           class="notification-item @(notification.IsRead ? "" : "unread")">
+
+
+                                            <!-- Icon -->
+
+                                            <div class="notification-item-icon">
+
+                                                <i class="@notificationIcon"></i>
+
+                                            </div>
+
+
+                                            <!-- Content -->
+
+                                            <div class="notification-item-content">
+
+
+                                                <!-- Title -->
+
+                                                <div class="notification-item-title">
+
+                                                    @notification.Title
+
+                                                </div>
+
+
+                                                <!-- Message -->
+
+                                                <div class="notification-item-message">
+
+                                                    @notification.Message
+
+                                                </div>
+
+
+                                                <!-- Time -->
+
+                                                <div class="notification-item-time">
+
+                                                    @notification.CreatedDate.ToString(
+                                                        "dd-MM-yyyy HH:mm")
+
+                                                </div>
+
+                                            </div>
+
+                                        </a>
+                                    }
+                                }
+                                else
+                                {
+                                    <!-- =================================================
+                                         EMPTY
+                                         ================================================= -->
+
+                                    <div class="notification-empty">
+
+                                        <i class="bi bi-bell-slash"></i>
+
+                                        <div>
+                                            No notifications
+                                        </div>
+
+                                    </div>
+                                }
+
+
+                                <!-- =================================================
+                                     VIEW ALL
+                                     ================================================= -->
+
+                                <div class="notification-popup-footer">
+
+                                    <a asp-controller="Notifications"
+                                       asp-action="Index">
+
+                                        View All Notifications
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             USER INFORMATION
+                             ================================================= -->
+
+                        <div class="top-user-info">
+
+
+                            <!-- Avatar -->
+
+                            <div class="top-user-avatar">
+
+                                @{
+                                    string initials = "U";
+
+                                    if (!string.IsNullOrWhiteSpace(
+                                        currentUserName))
+                                    {
+                                        var nameParts =
+                                            currentUserName
+                                                .Split(
+                                                    ' ',
+                                                    StringSplitOptions
+                                                        .RemoveEmptyEntries);
+
+                                        if (nameParts.Length >= 2)
+                                        {
+                                            initials =
+                                                $"{nameParts[0][0]}{nameParts[1][0]}"
+                                                    .ToUpper();
+                                        }
+                                        else
+                                        {
+                                            initials =
+                                                nameParts[0][0]
+                                                    .ToString()
+                                                    .ToUpper();
+                                        }
+                                    }
+                                }
+
+                                @initials
+
+                            </div>
+
+
+                            <!-- User Details -->
+
+                            <div class="top-user-details">
+
+                                <span class="top-user-name">
+
+                                    @currentUserName
+
+                                </span>
+
+
+                                <span class="top-user-email">
+
+                                    @currentUserEmail
+
+                                </span>
+
+
+                                <span class="top-role">
+
+                                    @currentUserRole
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             TOP LOGOUT
+                             ================================================= -->
+
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post"
+                              class="m-0">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="logout-btn"
+                                    title="Logout">
+
+                                <i class="bi bi-box-arrow-right"></i>
+
+                                <span class="logout-text">
+                                    Logout
+                                </span>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+                }
+
+            </header>
+
+
+            <!-- =================================================
+                 PAGE CONTENT
+                 ================================================= -->
+
+            <main class="page-content">
+
+                @RenderBody()
+
+            </main>
+
+
+            <!-- =================================================
+                 FOOTER
+                 ================================================= -->
+
+            <footer class="app-footer">
+
+                © @DateTime.Now.Year
+
+                <strong>
+                    AssetNexus
+                </strong>
+
+                — Organisational Asset Management System
+
+            </footer>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     BOOTSTRAP JS
+     ========================================================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+<!-- =========================================================
+     SITE JS
+     ========================================================= -->
+
+<script src="~/js/site.js"
+        asp-append-version="true">
+</script>
+
+
+<!-- =========================================================
+     PAGE-SPECIFIC SCRIPTS
+     ========================================================= -->
+
+@await RenderSectionAsync(
+    "Scripts",
+    required: false)
+
+</body>
+
+</html>

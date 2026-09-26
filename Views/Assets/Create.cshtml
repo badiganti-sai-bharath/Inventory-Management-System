@@ -1,0 +1,284 @@
+@model InventoryManagementSystem.Models.Asset
+
+@{
+    ViewData["Title"] = "Add Asset";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-plus-circle me-2"></i>Add Asset
+            </h2>
+            <p class="text-muted mb-0">
+                Add a new asset to AssetNexus inventory.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Assets
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+            <h5 class="mb-0">
+                <i class="bi bi-box-seam me-2"></i>
+                Asset Information
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Create" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"
+                     role="alert"></div>
+
+                <!-- Basic Information -->
+                <h5 class="fw-bold border-bottom pb-2 mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Basic Information
+                </h5>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+                        <label asp-for="AssetCode" class="form-label fw-semibold">
+                            Asset Code <span class="text-danger">*</span>
+                        </label>
+
+                        <input asp-for="AssetCode"
+                               class="form-control"
+                               placeholder="Enter asset code" />
+
+                        <span asp-validation-for="AssetCode"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label fw-semibold">
+                            Asset Name <span class="text-danger">*</span>
+                        </label>
+
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Enter asset name" />
+
+                        <span asp-validation-for="Name"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="CategoryId" class="form-label fw-semibold">
+                            Category <span class="text-danger">*</span>
+                        </label>
+
+                        <select asp-for="CategoryId"
+                                asp-items="ViewBag.Categories"
+                                class="form-select">
+                            <option value="">-- Select Category --</option>
+                        </select>
+
+                        <span asp-validation-for="CategoryId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="OrganisationId" class="form-label fw-semibold">
+                            Organisation <span class="text-danger">*</span>
+                        </label>
+
+                        <select asp-for="OrganisationId"
+                                asp-items="ViewBag.Organisation"
+                                class="form-select">
+                            <option value="">-- Select Organisation --</option>
+                        </select>
+
+                        <span asp-validation-for="OrganisationId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="DepartmentId" class="form-label fw-semibold">
+                            Department
+                        </label>
+
+                        <select asp-for="DepartmentId"
+                                asp-items="ViewBag.Departments"
+                                class="form-select">
+                            <option value="">-- Select Department --</option>
+                        </select>
+
+                        <span asp-validation-for="DepartmentId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SerialNumber" class="form-label fw-semibold">
+                            Serial Number
+                        </label>
+
+                        <input asp-for="SerialNumber"
+                               class="form-control"
+                               placeholder="Enter serial number" />
+
+                        <span asp-validation-for="SerialNumber"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Vendor" class="form-label fw-semibold">
+                            Vendor
+                        </label>
+
+                        <input asp-for="Vendor"
+                               class="form-control"
+                               placeholder="Enter vendor name" />
+
+                        <span asp-validation-for="Vendor"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Location" class="form-label fw-semibold">
+                            Location
+                        </label>
+
+                        <input asp-for="Location"
+                               class="form-control"
+                               placeholder="Enter asset location" />
+
+                        <span asp-validation-for="Location"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label fw-semibold">
+                            Status
+                        </label>
+
+                        <select asp-for="Status" class="form-select">
+                            <option value="Available">Available</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Retired">Retired</option>
+                        </select>
+
+                        <span asp-validation-for="Status"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-semibold">
+                            Description
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Enter asset description"></textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <!-- Purchase Information -->
+                <h5 class="fw-bold border-bottom pb-2 mb-3">
+                    <i class="bi bi-receipt me-2"></i>
+                    Purchase Information
+                </h5>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+                        <label asp-for="PurchaseDate" class="form-label fw-semibold">
+                            Purchase Date
+                        </label>
+
+                        <input asp-for="PurchaseDate"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="PurchaseDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PurchaseCost" class="form-label fw-semibold">
+                            Purchase Cost
+                        </label>
+
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+
+                            <input asp-for="PurchaseCost"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   class="form-control"
+                                   placeholder="0.00" />
+                        </div>
+
+                        <span asp-validation-for="PurchaseCost"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <!-- QR Information -->
+                <div class="alert alert-info d-flex align-items-start">
+
+                    <i class="bi bi-qr-code-scan fs-3 me-3"></i>
+
+                    <div>
+                        <h6 class="fw-bold mb-1">
+                            QR Code Identification
+                        </h6>
+
+                        <p class="mb-0">
+                            After creating the asset, AssetNexus will provide a
+                            QR code for this asset. The QR code can be printed
+                            and attached to the physical asset for quick
+                            identification.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Create Asset
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

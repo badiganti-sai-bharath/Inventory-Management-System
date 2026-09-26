@@ -1,0 +1,485 @@
+@model InventoryManagementSystem.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Edit User";
+
+    var canEdit = User.HasClaim("Permission", "User.Edit");
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-person-gear text-primary me-2"></i>
+                Edit User
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Update user account information and role.
+            </p>
+
+        </div>
+
+        <a asp-controller="Users"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Users
+
+        </a>
+
+    </div>
+
+
+    <!-- PERMISSION CHECK -->
+    @if (!canEdit)
+    {
+        <div class="alert alert-danger">
+
+            <i class="bi bi-shield-lock me-2"></i>
+
+            You do not have permission to edit users.
+
+        </div>
+    }
+    else
+    {
+        <!-- EDIT USER CARD -->
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-white py-3">
+
+                <h5 class="fw-bold mb-0">
+
+                    <i class="bi bi-person-badge text-primary me-2"></i>
+                    Account Information
+
+                </h5>
+
+            </div>
+
+
+            <div class="card-body">
+
+                <form asp-controller="Users"
+                      asp-action="Edit"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <!-- USER ID -->
+                    <input type="hidden"
+                           name="id"
+                           value="@ViewBag.UserId" />
+
+
+                    <!-- VALIDATION -->
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger"
+                         role="alert">
+                    </div>
+
+
+                    <div class="row g-4">
+
+                        <!-- FIRST NAME -->
+                        <div class="col-md-6">
+
+                            <label asp-for="FirstName"
+                                   class="form-label fw-semibold">
+
+                                First Name
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <i class="bi bi-person"></i>
+                                </span>
+
+                                <input asp-for="FirstName"
+                                       class="form-control"
+                                       placeholder="Enter first name"
+                                       autocomplete="given-name" />
+
+                            </div>
+
+                            <span asp-validation-for="FirstName"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- LAST NAME -->
+                        <div class="col-md-6">
+
+                            <label asp-for="LastName"
+                                   class="form-label fw-semibold">
+
+                                Last Name
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <i class="bi bi-person"></i>
+                                </span>
+
+                                <input asp-for="LastName"
+                                       class="form-control"
+                                       placeholder="Enter last name"
+                                       autocomplete="family-name" />
+
+                            </div>
+
+                            <span asp-validation-for="LastName"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+                        <div class="col-md-6">
+
+                            <label asp-for="Email"
+                                   class="form-label fw-semibold">
+
+                                Email Address
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+
+                                <input asp-for="Email"
+                                       type="email"
+                                       class="form-control"
+                                       placeholder="Enter email address"
+                                       autocomplete="email" />
+
+                            </div>
+
+                            <span asp-validation-for="Email"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- USERNAME -->
+                        <div class="col-md-6">
+
+                            <label asp-for="Username"
+                                   class="form-label fw-semibold">
+
+                                Username
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <i class="bi bi-at"></i>
+                                </span>
+
+                                <input asp-for="Username"
+                                       class="form-control"
+                                       placeholder="Enter username"
+                                       autocomplete="username" />
+
+                            </div>
+
+                            <span asp-validation-for="Username"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- ROLE -->
+                        <div class="col-md-6">
+
+                            <label asp-for="RoleId"
+                                   class="form-label fw-semibold">
+
+                                Role
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <i class="bi bi-shield-check"></i>
+                                </span>
+
+                                <select asp-for="RoleId"
+                                        class="form-select">
+
+                                    <option value="">
+                                        -- Select Role --
+                                    </option>
+
+                                    @if (ViewBag.Roles != null)
+                                    {
+                                        foreach (var role in ViewBag.Roles)
+                                        {
+                                            <option value="@role.Id">
+                                                @role.Name
+                                            </option>
+                                        }
+                                    }
+
+                                </select>
+
+                            </div>
+
+                            <span asp-validation-for="RoleId"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- DEPARTMENT -->
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Department
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <i class="bi bi-building"></i>
+                                </span>
+
+                                <input type="text"
+                                       class="form-control"
+                                       value="General"
+                                       disabled />
+
+                            </div>
+
+                            <small class="text-muted">
+
+                                <i class="bi bi-info-circle me-1"></i>
+                                Department assignment can be managed later.
+
+                            </small>
+
+                        </div>
+
+
+                        <!-- NEW PASSWORD -->
+                        <div class="col-md-6">
+
+                            <label asp-for="Password"
+                                   class="form-label fw-semibold">
+
+                                New Password
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+
+                                <input asp-for="Password"
+                                       type="password"
+                                       class="form-control"
+                                       placeholder="Leave blank to keep current password"
+                                       autocomplete="new-password"
+                                       id="passwordInput" />
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        onclick="togglePassword('passwordInput', this)"
+                                        title="Show password">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </button>
+
+                            </div>
+
+                            <span asp-validation-for="Password"
+                                  class="text-danger small">
+                            </span>
+
+                            <small class="text-muted">
+                                Leave blank if the current password should remain unchanged.
+                            </small>
+
+                        </div>
+
+
+                        <!-- CONFIRM PASSWORD -->
+                        <div class="col-md-6">
+
+                            <label asp-for="ConfirmPassword"
+                                   class="form-label fw-semibold">
+
+                                Confirm New Password
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+
+                                <input asp-for="ConfirmPassword"
+                                       type="password"
+                                       class="form-control"
+                                       placeholder="Confirm new password"
+                                       autocomplete="new-password"
+                                       id="confirmPasswordInput" />
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        onclick="togglePassword('confirmPasswordInput', this)"
+                                        title="Show password">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </button>
+
+                            </div>
+
+                            <span asp-validation-for="ConfirmPassword"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- INFORMATION -->
+                    <div class="alert alert-light border mt-4">
+
+                        <div class="d-flex">
+
+                            <i class="bi bi-info-circle text-primary fs-5 me-2"></i>
+
+                            <div>
+
+                                <strong>Password Information</strong>
+
+                                <p class="mb-0 text-muted small">
+
+                                    Leave the password fields empty to keep
+                                    the user's existing password. Enter a new
+                                    password in both fields to change it.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4" />
+
+
+                    <!-- BUTTONS -->
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-save me-1"></i>
+                            Save Changes
+
+                        </button>
+
+                        <a asp-controller="Users"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+
+                            <i class="bi bi-x-circle me-1"></i>
+                            Cancel
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync(
+            "_ValidationScriptsPartial");
+    }
+
+    <script>
+
+        function togglePassword(inputId, button) {
+
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector("i");
+
+            if (input.type === "password") {
+
+                input.type = "text";
+
+                icon.classList.remove("bi-eye");
+                icon.classList.add("bi-eye-slash");
+
+                button.setAttribute(
+                    "title",
+                    "Hide password"
+                );
+
+            }
+            else {
+
+                input.type = "password";
+
+                icon.classList.remove("bi-eye-slash");
+                icon.classList.add("bi-eye");
+
+                button.setAttribute(
+                    "title",
+                    "Show password"
+                );
+
+            }
+
+        }
+
+    </script>
+}

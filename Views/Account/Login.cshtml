@@ -1,0 +1,750 @@
+@model InventoryManagementSystem.Models.AccountViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-light py-5">
+
+    <div class="row w-100 justify-content-center">
+
+        <div class="col-12 col-md-10 col-lg-9 col-xl-8">
+
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+                <div class="row g-0">
+
+
+                    <!-- ================================================= -->
+                    <!-- LEFT SIDE -->
+                    <!-- ================================================= -->
+
+                    <div class="col-lg-6 d-none d-lg-flex bg-dark text-white">
+
+                        <div class="p-5 d-flex flex-column justify-content-center w-100">
+
+                            <div class="mb-4">
+
+                                <span class="badge bg-primary px-3 py-2 rounded-pill">
+                                    AssetNexus
+                                </span>
+
+                            </div>
+
+
+                            <h1 class="display-6 fw-bold mb-3">
+                                Organisational Asset Management
+                            </h1>
+
+
+                            <p class="text-white-50 mb-4">
+                                One Nexus for Every Organisational Asset.
+                            </p>
+
+
+                            <div class="mt-3">
+
+
+                                <!-- ASSET MANAGEMENT -->
+
+                                <div class="d-flex align-items-start mb-4">
+
+                                    <div class="me-3">
+
+                                        <i class="bi bi-box-seam fs-3 text-primary"></i>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <h6 class="fw-bold mb-1">
+                                            Asset Management
+                                        </h6>
+
+                                        <p class="small text-white-50 mb-0">
+                                            Track and manage organisational assets
+                                            efficiently.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- ORGANIZED WORKFORCE -->
+
+                                <div class="d-flex align-items-start mb-4">
+
+                                    <div class="me-3">
+
+                                        <i class="bi bi-people fs-3 text-primary"></i>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <h6 class="fw-bold mb-1">
+                                            Organised Workforce
+                                        </h6>
+
+                                        <p class="small text-white-50 mb-0">
+                                            Manage employees, departments and
+                                            asset assignments.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- SECURE ACCESS -->
+
+                                <div class="d-flex align-items-start">
+
+                                    <div class="me-3">
+
+                                        <i class="bi bi-shield-check fs-3 text-primary"></i>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <h6 class="fw-bold mb-1">
+                                            Secure Access
+                                        </h6>
+
+                                        <p class="small text-white-50 mb-0">
+                                            Role and permission based access
+                                            keeps your organisation secure.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ================================================= -->
+                    <!-- RIGHT SIDE -->
+                    <!-- ================================================= -->
+
+                    <div class="col-lg-6 bg-white">
+
+                        <div class="p-4 p-md-5">
+
+
+                            <!-- ================================================= -->
+                            <!-- BRAND -->
+                            <!-- ================================================= -->
+
+                            <div class="text-center mb-4">
+
+                                <div class="mb-2">
+
+                                    <i class="bi bi-boxes fs-1 text-primary"></i>
+
+                                </div>
+
+
+                                <h2 class="fw-bold mb-1">
+                                    AssetNexus
+                                </h2>
+
+
+                                <p class="text-muted small mb-0">
+                                    One Nexus for Every Organisational Asset
+                                </p>
+
+                            </div>
+
+
+                            <!-- ================================================= -->
+                            <!-- SUCCESS MESSAGE -->
+                            <!-- ================================================= -->
+
+                            @if (TempData["SuccessMessage"] != null)
+                            {
+                                <div class="alert alert-success alert-dismissible fade show"
+                                     role="alert">
+
+                                    <i class="bi bi-check-circle me-2"></i>
+
+                                    @TempData["SuccessMessage"]
+
+                                    <button type="button"
+                                            class="btn-close"
+                                            data-bs-dismiss="alert">
+                                    </button>
+
+                                </div>
+                            }
+
+
+                            <!-- ================================================= -->
+                            <!-- LOGIN / REGISTER TABS -->
+                            <!-- ================================================= -->
+
+                            <ul class="nav nav-pills nav-fill mb-4"
+                                id="accountTabs"
+                                role="tablist">
+
+
+                                <!-- LOGIN TAB -->
+
+                                <li class="nav-item" role="presentation">
+
+                                    <button class="nav-link active"
+                                            id="login-tab"
+                                            data-bs-toggle="pill"
+                                            data-bs-target="#login-panel"
+                                            type="button"
+                                            role="tab">
+
+                                        <i class="bi bi-box-arrow-in-right me-2"></i>
+
+                                        Login
+
+                                    </button>
+
+                                </li>
+
+
+                                <!-- REGISTER TAB -->
+
+                                <li class="nav-item" role="presentation">
+
+                                    <button class="nav-link"
+                                            id="register-tab"
+                                            data-bs-toggle="pill"
+                                            data-bs-target="#register-panel"
+                                            type="button"
+                                            role="tab">
+
+                                        <i class="bi bi-person-plus me-2"></i>
+
+                                        Register
+
+                                    </button>
+
+                                </li>
+
+                            </ul>
+
+
+                            <div class="tab-content">
+
+
+                                <!-- ================================================= -->
+                                <!-- LOGIN -->
+                                <!-- ================================================= -->
+
+                                <div class="tab-pane fade show active"
+                                     id="login-panel"
+                                     role="tabpanel"
+                                     aria-labelledby="login-tab">
+
+
+                                    <div class="mb-4">
+
+                                        <h4 class="fw-bold">
+                                            Welcome Back
+                                        </h4>
+
+                                        <p class="text-muted small">
+                                            Sign in to access your AssetNexus account.
+                                        </p>
+
+                                    </div>
+
+
+                                    <form asp-controller="Account"
+                                          asp-action="Login"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+
+                                        <input type="hidden"
+                                               name="returnUrl"
+                                               value="@ViewBag.ReturnUrl" />
+
+
+                                        <!-- ================================================= -->
+                                        <!-- EMAIL -->
+                                        <!-- ================================================= -->
+
+                                        <div class="mb-3">
+
+                                            <label asp-for="Login.Email"
+                                                   class="form-label fw-semibold">
+
+                                                Email Address
+
+                                            </label>
+
+
+                                            <div class="input-group">
+
+                                                <span class="input-group-text">
+
+                                                    <i class="bi bi-envelope"></i>
+
+                                                </span>
+
+
+                                                <input asp-for="Login.Email"
+                                                       class="form-control"
+                                                       placeholder="Enter your email address"
+                                                       autocomplete="email" />
+
+                                            </div>
+
+
+                                            <span asp-validation-for="Login.Email"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- PASSWORD -->
+                                        <!-- ================================================= -->
+
+                                        <div class="mb-3">
+
+                                            <label asp-for="Login.Password"
+                                                   class="form-label fw-semibold">
+
+                                                Password
+
+                                            </label>
+
+
+                                            <div class="input-group">
+
+                                                <span class="input-group-text">
+
+                                                    <i class="bi bi-lock"></i>
+
+                                                </span>
+
+
+                                                <input asp-for="Login.Password"
+                                                       type="password"
+                                                       class="form-control"
+                                                       id="loginPassword"
+                                                       placeholder="Enter your password"
+                                                       autocomplete="current-password" />
+
+
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary"
+                                                        onclick="togglePassword('loginPassword', this)">
+
+                                                    <i class="bi bi-eye"></i>
+
+                                                </button>
+
+                                            </div>
+
+
+                                            <span asp-validation-for="Login.Password"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- REMEMBER ME + FORGOT PASSWORD -->
+                                        <!-- ================================================= -->
+
+                                        <div class="d-flex justify-content-between align-items-center mb-4">
+
+
+                                            <!-- REMEMBER ME -->
+
+                                            <div class="form-check">
+
+                                                <input asp-for="Login.RememberMe"
+                                                       class="form-check-input" />
+
+                                                <label asp-for="Login.RememberMe"
+                                                       class="form-check-label">
+
+                                                    Remember me
+
+                                                </label>
+
+                                            </div>
+
+
+                                            <!-- FORGOT PASSWORD -->
+
+                                            <a asp-controller="Account"
+                                               asp-action="ForgotPassword"
+                                               class="text-primary text-decoration-none fw-semibold">
+
+                                                Forgot Password?
+
+                                            </a>
+
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- LOGIN BUTTON -->
+                                        <!-- ================================================= -->
+
+                                        <button type="submit"
+                                                class="btn btn-primary w-100 py-2 fw-semibold">
+
+                                            <i class="bi bi-box-arrow-in-right me-2"></i>
+
+                                            Login
+
+                                        </button>
+
+
+                                    </form>
+
+                                </div>
+
+
+                                <!-- ================================================= -->
+                                <!-- REGISTER -->
+                                <!-- ================================================= -->
+
+                                <div class="tab-pane fade"
+                                     id="register-panel"
+                                     role="tabpanel"
+                                     aria-labelledby="register-tab">
+
+
+                                    <div class="mb-4">
+
+                                        <h4 class="fw-bold">
+                                            Create Account
+                                        </h4>
+
+                                        <p class="text-muted small">
+                                            Register as a normal organisational user.
+                                        </p>
+
+                                    </div>
+
+
+                                    <form asp-controller="Account"
+                                          asp-action="Register"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+
+                                        <!-- ================================================= -->
+                                        <!-- VALIDATION SUMMARY -->
+                                        <!-- ================================================= -->
+
+                                        <div asp-validation-summary="ModelOnly"
+                                             class="text-danger small mb-3">
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- FIRST NAME -->
+                                        <!-- ================================================= -->
+
+                                        <div class="mb-3">
+
+                                            <label asp-for="Register.FirstName"
+                                                   class="form-label fw-semibold">
+
+                                                First Name
+
+                                            </label>
+
+
+                                            <input asp-for="Register.FirstName"
+                                                   class="form-control"
+                                                   placeholder="Enter first name"
+                                                   autocomplete="given-name" />
+
+
+                                            <span asp-validation-for="Register.FirstName"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- LAST NAME -->
+                                        <!-- ================================================= -->
+
+                                        <div class="mb-3">
+
+                                            <label asp-for="Register.LastName"
+                                                   class="form-label fw-semibold">
+
+                                                Last Name
+
+                                            </label>
+
+
+                                            <input asp-for="Register.LastName"
+                                                   class="form-control"
+                                                   placeholder="Enter last name"
+                                                   autocomplete="family-name" />
+
+
+                                            <span asp-validation-for="Register.LastName"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- EMAIL -->
+                                        <!-- ================================================= -->
+
+                                        <div class="mb-3">
+
+                                            <label asp-for="Register.Email"
+                                                   class="form-label fw-semibold">
+
+                                                Email Address
+
+                                            </label>
+
+
+                                            <input asp-for="Register.Email"
+                                                   class="form-control"
+                                                   placeholder="Enter email address"
+                                                   autocomplete="email" />
+
+
+                                            <span asp-validation-for="Register.Email"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- USERNAME -->
+                                        <!-- ================================================= -->
+
+                                        <div class="mb-3">
+
+                                            <label asp-for="Register.Username"
+                                                   class="form-label fw-semibold">
+
+                                                Username
+
+                                            </label>
+
+
+                                            <input asp-for="Register.Username"
+                                                   class="form-control"
+                                                   placeholder="Choose a username"
+                                                   autocomplete="username" />
+
+
+                                            <span asp-validation-for="Register.Username"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- PASSWORD -->
+                                        <!-- ================================================= -->
+
+                                        <div class="mb-3">
+
+                                            <label asp-for="Register.Password"
+                                                   class="form-label fw-semibold">
+
+                                                Password
+
+                                            </label>
+
+
+                                            <div class="input-group">
+
+                                                <input asp-for="Register.Password"
+                                                       type="password"
+                                                       class="form-control"
+                                                       id="registerPassword"
+                                                       placeholder="Create a password"
+                                                       autocomplete="new-password" />
+
+
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary"
+                                                        onclick="togglePassword('registerPassword', this)">
+
+                                                    <i class="bi bi-eye"></i>
+
+                                                </button>
+
+                                            </div>
+
+
+                                            <span asp-validation-for="Register.Password"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- CONFIRM PASSWORD -->
+                                        <!-- ================================================= -->
+
+                                        <div class="mb-4">
+
+                                            <label asp-for="Register.ConfirmPassword"
+                                                   class="form-label fw-semibold">
+
+                                                Confirm Password
+
+                                            </label>
+
+
+                                            <div class="input-group">
+
+                                                <input asp-for="Register.ConfirmPassword"
+                                                       type="password"
+                                                       class="form-control"
+                                                       id="confirmPassword"
+                                                       placeholder="Confirm your password"
+                                                       autocomplete="new-password" />
+
+
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary"
+                                                        onclick="togglePassword('confirmPassword', this)">
+
+                                                    <i class="bi bi-eye"></i>
+
+                                                </button>
+
+                                            </div>
+
+
+                                            <span asp-validation-for="Register.ConfirmPassword"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- ================================================= -->
+                                        <!-- REGISTER BUTTON -->
+                                        <!-- ================================================= -->
+
+                                        <button type="submit"
+                                                class="btn btn-primary w-100 py-2 fw-semibold">
+
+                                            <i class="bi bi-person-plus me-2"></i>
+
+                                            Create Account
+
+                                        </button>
+
+
+                                    </form>
+
+                                </div>
+
+
+                            </div>
+
+
+                            <!-- ================================================= -->
+                            <!-- FOOTER -->
+                            <!-- ================================================= -->
+
+                            <div class="text-center mt-4">
+
+                                <small class="text-muted">
+
+                                    © @DateTime.Now.Year AssetNexus
+
+                                </small>
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- JAVASCRIPT -->
+<!-- ================================================= -->
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+
+    <script>
+
+        function togglePassword(inputId, button) {
+
+            const input =
+                document.getElementById(inputId);
+
+            const icon =
+                button.querySelector("i");
+
+
+            if (input.type === "password") {
+
+                input.type = "text";
+
+                icon.classList.remove("bi-eye");
+
+                icon.classList.add("bi-eye-slash");
+
+            }
+            else {
+
+                input.type = "password";
+
+                icon.classList.remove("bi-eye-slash");
+
+                icon.classList.add("bi-eye");
+
+            }
+
+        }
+
+    </script>
+
+}

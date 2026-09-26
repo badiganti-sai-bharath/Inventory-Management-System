@@ -1,0 +1,255 @@
+@model InventoryManagementSystem.Models.AssetTransfer
+
+@{
+    ViewData["Title"] = "Delete Transfer";
+
+    var assetName = Model.Asset?.Name ?? "N/A";
+    var assetCode = Model.Asset?.AssetCode ?? "N/A";
+
+    var fromUser = Model.FromUser != null
+        ? $"{Model.FromUser.FirstName} {Model.FromUser.LastName}"
+        : "N/A";
+
+    var toUser = Model.ToUser != null
+        ? $"{Model.ToUser.FirstName} {Model.ToUser.LastName}"
+        : "N/A";
+
+    var transferredBy = Model.TransferredByUser != null
+        ? $"{Model.TransferredByUser.FirstName} {Model.TransferredByUser.LastName}"
+        : "N/A";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold text-danger mb-1">
+
+                <i class="bi bi-trash me-2"></i>
+                Delete Transfer
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Remove this transfer history record.
+            </p>
+        </div>
+
+        <a asp-controller="AssetTransfers"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Transfers
+
+        </a>
+
+    </div>
+
+
+    <!-- DELETE CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-danger text-white py-3">
+
+            <h5 class="mb-0">
+
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Confirm Deletion
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <!-- WARNING -->
+            <div class="alert alert-warning">
+
+                <div class="d-flex">
+
+                    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                    <div>
+
+                        <strong>Warning</strong>
+
+                        <p class="mb-0 mt-1">
+                            Are you sure you want to permanently delete
+                            this transfer history record?
+                            This action cannot be undone.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- TRANSFER DETAILS -->
+            <h5 class="fw-bold mb-3">
+
+                <i class="bi bi-arrow-left-right text-primary me-2"></i>
+                Transfer Information
+
+            </h5>
+
+
+            <div class="row g-4">
+
+                <!-- ASSET CODE -->
+                <div class="col-md-6">
+
+                    <label class="form-label fw-semibold">
+                        Asset Code
+                    </label>
+
+                    <div class="form-control bg-light">
+                        @assetCode
+                    </div>
+
+                </div>
+
+
+                <!-- ASSET NAME -->
+                <div class="col-md-6">
+
+                    <label class="form-label fw-semibold">
+                        Asset Name
+                    </label>
+
+                    <div class="form-control bg-light">
+                        @assetName
+                    </div>
+
+                </div>
+
+
+                <!-- FROM USER -->
+                <div class="col-md-6">
+
+                    <label class="form-label fw-semibold">
+                        From User
+                    </label>
+
+                    <div class="form-control bg-light">
+                        @fromUser
+                    </div>
+
+                </div>
+
+
+                <!-- TO USER -->
+                <div class="col-md-6">
+
+                    <label class="form-label fw-semibold">
+                        To User
+                    </label>
+
+                    <div class="form-control bg-light">
+                        @toUser
+                    </div>
+
+                </div>
+
+
+                <!-- TRANSFERRED BY -->
+                <div class="col-md-6">
+
+                    <label class="form-label fw-semibold">
+                        Transferred By
+                    </label>
+
+                    <div class="form-control bg-light">
+                        @transferredBy
+                    </div>
+
+                </div>
+
+
+                <!-- TRANSFER DATE -->
+                <div class="col-md-6">
+
+                    <label class="form-label fw-semibold">
+                        Transfer Date
+                    </label>
+
+                    <div class="form-control bg-light">
+
+                        @Model.TransferDate.ToString(
+                            "dd-MM-yyyy HH:mm")
+
+                    </div>
+
+                </div>
+
+
+                <!-- REMARKS -->
+                <div class="col-12">
+
+                    <label class="form-label fw-semibold">
+                        Remarks
+                    </label>
+
+                    <div class="form-control bg-light"
+                         style="min-height: 80px;">
+
+                        @(string.IsNullOrWhiteSpace(Model.Remarks)
+                            ? "No remarks"
+                            : Model.Remarks)
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr class="my-4" />
+
+
+            <!-- ACTIONS -->
+            <form asp-controller="AssetTransfers"
+                  asp-action="Delete"
+                  method="post"
+                  onsubmit="return confirm('Are you sure you want to permanently delete this transfer record?');">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       asp-for="Id" />
+
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-controller="AssetTransfers"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        <i class="bi bi-trash me-1"></i>
+                        Delete Transfer
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

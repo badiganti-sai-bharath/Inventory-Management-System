@@ -1,0 +1,523 @@
+@model InventoryManagementSystem.Models.Organisation
+
+@{
+    ViewData["Title"] = "Add Organisation";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-building-add me-2"></i>
+                Add Organisation
+            </h2>
+
+            <p class="text-muted mb-0">
+                Create a new organisation profile.
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Organisation
+
+        </a>
+
+    </div>
+
+
+    <!-- Form -->
+    <div class="row">
+
+        <div class="col-lg-8 col-xl-9">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-info-circle me-2 text-primary"></i>
+                        Organisation Information
+                    </h5>
+
+                    <small class="text-muted">
+                        Enter the basic information and contact details.
+                    </small>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger">
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- BASIC INFORMATION -->
+                        <!-- ================================================= -->
+
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-building me-2"></i>
+                            Basic Information
+                        </h6>
+
+                        <div class="row g-3 mb-4">
+
+                            <!-- Name -->
+                            <div class="col-md-8">
+
+                                <label asp-for="Name"
+                                       class="form-label fw-semibold">
+
+                                    Organisation Name
+                                    <span class="text-danger">*</span>
+
+                                </label>
+
+                                <input asp-for="Name"
+                                       class="form-control"
+                                       placeholder="Enter organisation name"
+                                       autocomplete="organization" />
+
+                                <span asp-validation-for="Name"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Code -->
+                            <div class="col-md-4">
+
+                                <label asp-for="Code"
+                                       class="form-label fw-semibold">
+
+                                    Organisation Code
+
+                                </label>
+
+                                <input asp-for="Code"
+                                       class="form-control"
+                                       placeholder="Example: ORG001"
+                                       autocomplete="off" />
+
+                                <span asp-validation-for="Code"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- ADDRESS -->
+                        <!-- ================================================= -->
+
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-geo-alt me-2"></i>
+                            Address Information
+                        </h6>
+
+                        <div class="row g-3 mb-4">
+
+                            <!-- Address -->
+                            <div class="col-12">
+
+                                <label asp-for="Address"
+                                       class="form-label fw-semibold">
+
+                                    Address
+
+                                </label>
+
+                                <textarea asp-for="Address"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="Enter organisation address"></textarea>
+
+                                <span asp-validation-for="Address"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- City -->
+                            <div class="col-md-6">
+
+                                <label asp-for="City"
+                                       class="form-label fw-semibold">
+
+                                    City
+
+                                </label>
+
+                                <input asp-for="City"
+                                       class="form-control"
+                                       placeholder="Enter city" />
+
+                                <span asp-validation-for="City"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- State -->
+                            <div class="col-md-6">
+
+                                <label asp-for="State"
+                                       class="form-label fw-semibold">
+
+                                    State
+
+                                </label>
+
+                                <input asp-for="State"
+                                       class="form-control"
+                                       placeholder="Enter state" />
+
+                                <span asp-validation-for="State"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Country -->
+                            <div class="col-md-6">
+
+                                <label asp-for="Country"
+                                       class="form-label fw-semibold">
+
+                                    Country
+
+                                </label>
+
+                                <input asp-for="Country"
+                                       class="form-control"
+                                       placeholder="Enter country" />
+
+                                <span asp-validation-for="Country"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Postal Code -->
+                            <div class="col-md-6">
+
+                                <label asp-for="PostalCode"
+                                       class="form-label fw-semibold">
+
+                                    Postal Code
+
+                                </label>
+
+                                <input asp-for="PostalCode"
+                                       class="form-control"
+                                       placeholder="Enter postal code" />
+
+                                <span asp-validation-for="PostalCode"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- CONTACT INFORMATION -->
+                        <!-- ================================================= -->
+
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-telephone me-2"></i>
+                            Contact Information
+                        </h6>
+
+                        <div class="row g-3 mb-4">
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+
+                                <label asp-for="ContactEmail"
+                                       class="form-label fw-semibold">
+
+                                    Email
+
+                                </label>
+
+                                <input asp-for="ContactEmail"
+                                       type="email"
+                                       class="form-control"
+                                       placeholder="organisation@example.com"
+                                       autocomplete="email" />
+
+                                <span asp-validation-for="ContactEmail"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Phone -->
+                            <div class="col-md-6">
+
+                                <label asp-for="ContactNumber"
+                                       class="form-label fw-semibold">
+
+                                    Contact Number
+
+                                </label>
+
+                                <input asp-for="ContactNumber"
+                                       type="tel"
+                                       class="form-control"
+                                       placeholder="Enter contact number"
+                                       autocomplete="tel" />
+
+                                <span asp-validation-for="ContactNumber"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Website -->
+                            <div class="col-12">
+
+                                <label asp-for="Website"
+                                       class="form-label fw-semibold">
+
+                                    Website
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-globe"></i>
+                                    </span>
+
+                                    <input asp-for="Website"
+                                           type="url"
+                                           class="form-control"
+                                           placeholder="https://www.example.com" />
+
+                                </div>
+
+                                <span asp-validation-for="Website"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- STATUS -->
+                        <!-- ================================================= -->
+
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-toggle2-on me-2"></i>
+                            Organisation Status
+                        </h6>
+
+                        <div class="card bg-light border-0 mb-4">
+
+                            <div class="card-body">
+
+                                <div class="form-check">
+
+                                    <input asp-for="IsActive"
+                                           class="form-check-input"
+                                           type="checkbox" />
+
+                                    <label asp-for="IsActive"
+                                           class="form-check-label fw-semibold">
+
+                                        Active Organisation
+
+                                    </label>
+
+                                </div>
+
+                                <small class="text-muted d-block mt-1 ms-4">
+
+                                    Active organisations can be used for
+                                    asset and department management.
+
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================================= -->
+                        <!-- BUTTONS -->
+                        <!-- ================================================= -->
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-check-lg me-1"></i>
+                                Save Organisation
+
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-x-lg me-1"></i>
+                                Cancel
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================================= -->
+        <!-- INFORMATION PANEL -->
+        <!-- ========================================================= -->
+
+        <div class="col-lg-4 col-xl-3 mt-4 mt-lg-0">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-lightbulb me-2 text-warning"></i>
+                        Organisation Guidelines
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex mb-4">
+
+                        <i class="bi bi-check-circle
+                                  text-success fs-5 me-3"></i>
+
+                        <div>
+
+                            <strong>
+                                Use a clear name
+                            </strong>
+
+                            <p class="text-muted small mb-0">
+                                Enter the official organisation name.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="d-flex mb-4">
+
+                        <i class="bi bi-check-circle
+                                  text-success fs-5 me-3"></i>
+
+                        <div>
+
+                            <strong>
+                                Use a unique code
+                            </strong>
+
+                            <p class="text-muted small mb-0">
+                                Organisation codes should identify the
+                                organisation clearly.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="d-flex mb-4">
+
+                        <i class="bi bi-check-circle
+                                  text-success fs-5 me-3"></i>
+
+                        <div>
+
+                            <strong>
+                                Provide contact details
+                            </strong>
+
+                            <p class="text-muted small mb-0">
+                                Add an email address and phone number
+                                where available.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="d-flex">
+
+                        <i class="bi bi-check-circle
+                                  text-success fs-5 me-3"></i>
+
+                        <div>
+
+                            <strong>
+                                Keep status updated
+                            </strong>
+
+                            <p class="text-muted small mb-0">
+                                Deactivate an organisation when it is
+                                no longer active.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+}

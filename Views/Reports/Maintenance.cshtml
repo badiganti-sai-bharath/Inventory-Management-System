@@ -1,0 +1,834 @@
+@model IEnumerable<InventoryManagementSystem.Models.Maintenance>
+
+@{
+    ViewData["Title"] = "Maintenance Report";
+
+    var records = Model?.ToList()
+        ?? new List<InventoryManagementSystem.Models.Maintenance>();
+
+    var totalRecords = records.Count;
+
+    var scheduledCount = records.Count(x => x.Status == "Scheduled");
+    var inProgressCount = records.Count(x => x.Status == "In Progress");
+    var completedCount = records.Count(x => x.Status == "Completed");
+    var cancelledCount = records.Count(x => x.Status == "Cancelled");
+
+    var pendingCount = scheduledCount + inProgressCount;
+
+    var totalCost = records
+        .Where(x => x.Cost.HasValue)
+        .Sum(x => x.Cost ?? 0);
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ========================================= -->
+    <!-- PAGE HEADER -->
+    <!-- ========================================= -->
+
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-4">
+
+        <div>
+
+            <div class="d-flex align-items-center gap-2">
+
+                <h2 class="fw-bold mb-1">
+
+                    <i class="bi bi-tools text-primary me-2"></i>
+
+                    Maintenance Report
+
+                </h2>
+
+                <span class="badge bg-primary rounded-pill">
+                    @totalRecords Records
+                </span>
+
+            </div>
+
+            <p class="text-muted mb-0">
+
+                Review asset maintenance schedules,
+                progress and maintenance history.
+
+            </p>
+
+        </div>
+
+
+        <a asp-controller="Maintenance"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+
+            <i class="bi bi-tools me-1"></i>
+
+            Maintenance Management
+
+        </a>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- SUMMARY CARDS -->
+    <!-- ========================================= -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- TOTAL -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body d-flex align-items-center">
+
+                    <div class="rounded-circle
+                                bg-primary
+                                bg-opacity-10
+                                p-3 me-3">
+
+                        <i class="bi bi-tools text-primary fs-4"></i>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Total Maintenance
+                        </small>
+
+                        <h4 class="fw-bold mb-0">
+                            @totalRecords
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PENDING -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body d-flex align-items-center">
+
+                    <div class="rounded-circle
+                                bg-warning
+                                bg-opacity-10
+                                p-3 me-3">
+
+                        <i class="bi bi-hourglass-split
+                                  text-warning fs-4">
+                        </i>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Pending
+                        </small>
+
+                        <h4 class="fw-bold mb-0 text-warning">
+                            @pendingCount
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- COMPLETED -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body d-flex align-items-center">
+
+                    <div class="rounded-circle
+                                bg-success
+                                bg-opacity-10
+                                p-3 me-3">
+
+                        <i class="bi bi-check-circle-fill
+                                  text-success fs-4">
+                        </i>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Completed
+                        </small>
+
+                        <h4 class="fw-bold mb-0 text-success">
+                            @completedCount
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- COST -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body d-flex align-items-center">
+
+                    <div class="rounded-circle
+                                bg-info
+                                bg-opacity-10
+                                p-3 me-3">
+
+                        <i class="bi bi-currency-rupee
+                                  text-info fs-4">
+                        </i>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Total Cost
+                        </small>
+
+                        <h4 class="fw-bold mb-0">
+
+                            ₹@totalCost.ToString("N2")
+
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- STATUS SUMMARY -->
+    <!-- ========================================= -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- SCHEDULED -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <small class="text-muted">
+                                Scheduled
+                            </small>
+
+                            <h5 class="fw-bold mb-0">
+                                @scheduledCount
+                            </h5>
+
+                        </div>
+
+                        <span class="badge bg-warning">
+                            Scheduled
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- IN PROGRESS -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <small class="text-muted">
+                                In Progress
+                            </small>
+
+                            <h5 class="fw-bold mb-0">
+                                @inProgressCount
+                            </h5>
+
+                        </div>
+
+                        <span class="badge bg-primary">
+                            In Progress
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- COMPLETED -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <small class="text-muted">
+                                Completed
+                            </small>
+
+                            <h5 class="fw-bold mb-0">
+                                @completedCount
+                            </h5>
+
+                        </div>
+
+                        <span class="badge bg-success">
+                            Completed
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CANCELLED -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <small class="text-muted">
+                                Cancelled
+                            </small>
+
+                            <h5 class="fw-bold mb-0">
+                                @cancelledCount
+                            </h5>
+
+                        </div>
+
+                        <span class="badge bg-danger">
+                            Cancelled
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- MAINTENANCE TABLE -->
+    <!-- ========================================= -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 py-3">
+
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center gap-2">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        <i class="bi bi-list-check
+                                  text-primary me-2">
+                        </i>
+
+                        Maintenance Records
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        Maintenance records ordered by
+                        scheduled date.
+
+                    </small>
+
+                </div>
+
+                <span class="badge bg-light text-dark border">
+
+                    @totalRecords
+                    record@(totalRecords == 1 ? "" : "s")
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (records.Any())
+            {
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover
+                                  align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="px-4">
+                                    Asset
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    Maintenance Type
+                                </th>
+
+                                <th>
+                                    Scheduled
+                                </th>
+
+                                <th>
+                                    Start Date
+                                </th>
+
+                                <th>
+                                    Completion
+                                </th>
+
+                                <th>
+                                    Technician
+                                </th>
+
+                                <th>
+                                    Cost
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var record in records)
+                            {
+
+                                <tr>
+
+                                    <!-- ASSET -->
+
+                                    <td class="px-4">
+
+                                        @if (record.Asset != null)
+                                        {
+
+                                            <div class="fw-semibold">
+
+                                                @record.Asset.Name
+
+                                            </div>
+
+                                            <small class="text-muted">
+
+                                                @record.Asset.AssetCode
+
+                                            </small>
+
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted">
+                                                —
+                                            </span>
+
+                                        }
+
+                                    </td>
+
+
+                                    <!-- CATEGORY -->
+
+                                    <td>
+
+                                        @if (record.Asset?.Category != null)
+                                        {
+
+                                            <span class="badge
+                                                         bg-light
+                                                         text-dark
+                                                         border">
+
+                                                @record.Asset.Category.Name
+
+                                            </span>
+
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted">
+                                                —
+                                            </span>
+
+                                        }
+
+                                    </td>
+
+
+                                    <!-- MAINTENANCE TYPE -->
+
+                                    <td>
+
+                                        <span class="fw-semibold">
+
+                                            @record.MaintenanceType
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- SCHEDULED DATE -->
+
+                                    <td>
+
+                                        <div class="fw-semibold">
+
+                                            @record.ScheduledDate.ToString(
+                                                "dd MMM yyyy")
+
+                                        </div>
+
+                                        <small class="text-muted">
+
+                                            @record.ScheduledDate.ToString(
+                                                "hh:mm tt")
+
+                                        </small>
+
+                                    </td>
+
+
+                                    <!-- START DATE -->
+
+                                    <td>
+
+                                        @if (record.StartDate.HasValue)
+                                        {
+
+                                            <div class="fw-semibold">
+
+                                                @record.StartDate.Value.ToString(
+                                                    "dd MMM yyyy")
+
+                                            </div>
+
+                                            <small class="text-muted">
+
+                                                @record.StartDate.Value.ToString(
+                                                    "hh:mm tt")
+
+                                            </small>
+
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted">
+                                                —
+                                            </span>
+
+                                        }
+
+                                    </td>
+
+
+                                    <!-- COMPLETION DATE -->
+
+                                    <td>
+
+                                        @if (record.CompletionDate.HasValue)
+                                        {
+
+                                            <div class="fw-semibold">
+
+                                                @record.CompletionDate.Value.ToString(
+                                                    "dd MMM yyyy")
+
+                                            </div>
+
+                                            <small class="text-muted">
+
+                                                @record.CompletionDate.Value.ToString(
+                                                    "hh:mm tt")
+
+                                            </small>
+
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted">
+                                                —
+                                            </span>
+
+                                        }
+
+                                    </td>
+
+
+                                    <!-- TECHNICIAN -->
+
+                                    <td>
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            record.Technician))
+                                        {
+
+                                            <span>
+                                                @record.Technician
+                                            </span>
+
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted">
+                                                Not Assigned
+                                            </span>
+
+                                        }
+
+                                    </td>
+
+
+                                    <!-- COST -->
+
+                                    <td>
+
+                                        @if (record.Cost.HasValue)
+                                        {
+
+                                            <span class="fw-semibold">
+
+                                                ₹@record.Cost.Value.ToString("N2")
+
+                                            </span>
+
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted">
+                                                —
+                                            </span>
+
+                                        }
+
+                                    </td>
+
+
+                                    <!-- STATUS -->
+
+                                    <td>
+
+                                        @if (record.Status == "Scheduled")
+                                        {
+
+                                            <span class="badge bg-warning">
+
+                                                <i class="bi bi-clock me-1"></i>
+
+                                                Scheduled
+
+                                            </span>
+
+                                        }
+                                        else if (record.Status == "In Progress")
+                                        {
+
+                                            <span class="badge bg-primary">
+
+                                                <i class="bi bi-arrow-repeat me-1"></i>
+
+                                                In Progress
+
+                                            </span>
+
+                                        }
+                                        else if (record.Status == "Completed")
+                                        {
+
+                                            <span class="badge bg-success">
+
+                                                <i class="bi bi-check-circle me-1"></i>
+
+                                                Completed
+
+                                            </span>
+
+                                        }
+                                        else if (record.Status == "Cancelled")
+                                        {
+
+                                            <span class="badge bg-danger">
+
+                                                <i class="bi bi-x-circle me-1"></i>
+
+                                                Cancelled
+
+                                            </span>
+
+                                        }
+                                        else
+                                        {
+
+                                            <span class="badge bg-secondary">
+
+                                                @record.Status
+
+                                            </span>
+
+                                        }
+
+                                    </td>
+
+                                </tr>
+
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            }
+            else
+            {
+
+                <!-- ========================================= -->
+                <!-- EMPTY STATE -->
+                <!-- ========================================= -->
+
+                <div class="text-center py-5">
+
+                    <div class="rounded-circle
+                                bg-primary
+                                bg-opacity-10
+                                d-inline-flex
+                                align-items-center
+                                justify-content-center mb-3"
+                         style="width:90px;height:90px;">
+
+                        <i class="bi bi-tools text-primary"
+                           style="font-size:3rem;">
+                        </i>
+
+                    </div>
+
+                    <h5 class="fw-bold">
+                        No Maintenance Records Found
+                    </h5>
+
+                    <p class="text-muted mb-3">
+
+                        Maintenance records will appear here
+                        when maintenance activities are scheduled.
+
+                    </p>
+
+                    <a asp-controller="Maintenance"
+                       asp-action="Index"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-tools me-1"></i>
+
+                        Go to Maintenance
+
+                    </a>
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</div>

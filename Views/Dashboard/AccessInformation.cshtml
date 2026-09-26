@@ -1,0 +1,337 @@
+@{
+    ViewData["Title"] = "Access Information";
+
+    string accountType = ViewBag.AccountType as string ?? "User";
+
+    string userName = ViewBag.UserName as string ?? "User";
+
+    bool isAuthenticated = ViewBag.IsAuthenticated is bool value && value;
+
+    string roleTitle = "Normal User";
+    string roleDescription =
+        "Access to permitted asset information and user dashboard features.";
+    string roleIcon = "bi-person";
+    string roleAlertClass = "alert-secondary";
+
+    if (accountType == "AssetManager")
+    {
+        roleTitle = "Asset Manager";
+        roleDescription =
+            "Access to asset management, assignments and organisational asset operations.";
+        roleIcon = "bi-box-seam";
+        roleAlertClass = "alert-primary";
+    }
+    else if (accountType == "InventoryExecutive")
+    {
+        roleTitle = "Inventory Executive";
+        roleDescription =
+            "Access to inventory monitoring and related organisational information.";
+        roleIcon = "bi-clipboard-data";
+        roleAlertClass = "alert-info";
+    }
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ========================================================= -->
+    <!-- PAGE HEADER -->
+    <!-- ========================================================= -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-shield-lock text-primary me-2"></i>
+
+                Access Information
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                View your account type and access information.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- INFORMATION CARDS -->
+    <!-- ========================================================= -->
+
+    <div class="row g-4">
+
+
+        <!-- ===================================================== -->
+        <!-- ACCOUNT INFORMATION -->
+        <!-- ===================================================== -->
+
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center mb-4">
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    text-primary
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center
+                                    me-3"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-person-circle fs-3"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h5 class="fw-bold mb-1">
+
+                                Account Information
+
+                            </h5>
+
+                            <small class="text-muted">
+
+                                Current signed-in account
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- USER -->
+
+                    <div class="mb-4">
+
+                        <label class="text-muted small d-block mb-1">
+
+                            User
+
+                        </label>
+
+                        <div class="fw-semibold fs-5">
+
+                            @userName
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACCOUNT TYPE -->
+
+                    <div class="mb-4">
+
+                        <label class="text-muted small d-block mb-1">
+
+                            Account Type
+
+                        </label>
+
+                        <span class="badge bg-primary px-3 py-2">
+
+                            @accountType
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- AUTHENTICATION -->
+
+                    <div>
+
+                        <label class="text-muted small d-block mb-1">
+
+                            Authentication Status
+
+                        </label>
+
+                        @if (isAuthenticated)
+                        {
+                            <span class="badge bg-success px-3 py-2">
+
+                                <i class="bi bi-check-circle me-1"></i>
+
+                                Authenticated
+
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger px-3 py-2">
+
+                                <i class="bi bi-x-circle me-1"></i>
+
+                                Not Authenticated
+
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ===================================================== -->
+        <!-- ACCESS INFORMATION -->
+        <!-- ===================================================== -->
+
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center mb-4">
+
+                        <div class="rounded-circle
+                                    bg-success
+                                    bg-opacity-10
+                                    text-success
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center
+                                    me-3"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-key fs-3"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h5 class="fw-bold mb-1">
+
+                                Access Information
+
+                            </h5>
+
+                            <small class="text-muted">
+
+                                Role-based access
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ROLE INFORMATION -->
+
+                    <div class="alert @roleAlertClass">
+
+                        <div class="d-flex align-items-start">
+
+                            <i class="bi @roleIcon fs-4 me-3"></i>
+
+                            <div>
+
+                                <strong class="fs-5">
+
+                                    @roleTitle
+
+                                </strong>
+
+                                <div class="mt-1">
+
+                                    @roleDescription
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- ACCESS SUMMARY -->
+    <!-- ========================================================= -->
+
+    <div class="card border-0 shadow-sm mt-4">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex align-items-center mb-3">
+
+                <div class="rounded-circle
+                            bg-primary
+                            bg-opacity-10
+                            text-primary
+                            d-flex
+                            align-items-center
+                            justify-content-center
+                            me-3"
+                     style="width:45px;height:45px;">
+
+                    <i class="bi bi-info-circle fs-5"></i>
+
+                </div>
+
+                <h5 class="fw-bold mb-0">
+
+                    Access Summary
+
+                </h5>
+
+            </div>
+
+            <p class="text-muted mb-0">
+
+                Your available dashboard and system features are
+                determined by your account type and assigned permissions.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- BACK TO DASHBOARD -->
+    <!-- ========================================================= -->
+
+    <div class="mt-4">
+
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="btn btn-primary">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>

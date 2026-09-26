@@ -1,0 +1,492 @@
+@model IEnumerable<InventoryManagementSystem.Models.Permission>
+
+@{
+    ViewData["Title"] = "Permissions";
+
+    var canView =
+        User.HasClaim("Permission", "Permission.View");
+
+    var canCreate =
+        User.HasClaim("Permission", "Permission.Create");
+
+    var canEdit =
+        User.HasClaim("Permission", "Permission.Edit");
+
+    var canDelete =
+        User.HasClaim("Permission", "Permission.Delete");
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-key text-primary me-2"></i>
+                Permissions
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Manage permissions available in AssetNexus.
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Roles
+
+            </a>
+
+
+            @if (canCreate)
+            {
+                <a asp-action="CreatePermission"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-plus-circle me-1"></i>
+                    New Permission
+
+                </a>
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- ALERTS -->
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- SUMMARY -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Total Permissions
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @Model.Count()
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    text-primary
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:52px;height:52px;">
+
+                            <i class="bi bi-key fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Assigned Permissions
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                @Model.Count(p =>
+                                    p.RolePermissions.Any())
+
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-success
+                                    bg-opacity-10
+                                    text-success
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:52px;height:52px;">
+
+                            <i class="bi bi-shield-check fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Unassigned Permissions
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                @Model.Count(p =>
+                                    !p.RolePermissions.Any())
+
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-warning
+                                    bg-opacity-10
+                                    text-warning
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:52px;height:52px;">
+
+                            <i class="bi bi-shield-x fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PERMISSIONS TABLE -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex
+                        justify-content-between
+                        align-items-center">
+
+                <h5 class="fw-bold mb-0">
+
+                    <i class="bi bi-list-check text-primary me-2"></i>
+
+                    Permission List
+
+                </h5>
+
+
+                <span class="badge bg-primary">
+
+                    @Model.Count()
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover
+                                  align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="px-3">
+                                    #
+                                </th>
+
+                                <th>
+                                    Permission
+                                </th>
+
+                                <th>
+                                    Description
+                                </th>
+
+                                <th>
+                                    Assigned Roles
+                                </th>
+
+                                @if (canEdit || canDelete)
+                                {
+                                    <th class="text-end px-3">
+                                        Actions
+                                    </th>
+                                }
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var permission in
+                                Model.OrderBy(p => p.Name))
+                            {
+                                <tr>
+
+                                    <!-- ID -->
+                                    <td class="px-3">
+
+                                        <span class="text-muted">
+                                            #@permission.Id
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- PERMISSION -->
+                                    <td>
+
+                                        <span class="badge bg-primary">
+
+                                            <i class="bi bi-key me-1"></i>
+
+                                            @permission.Name
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- DESCRIPTION -->
+                                    <td>
+
+                                        <span class="text-muted">
+
+                                            @(string.IsNullOrWhiteSpace(
+                                                permission.Description)
+                                                ? "No description"
+                                                : permission.Description)
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- ASSIGNED ROLES -->
+                                    <td>
+
+                                        @if (permission.RolePermissions.Any())
+                                        {
+                                            foreach (var rp in
+                                                permission.RolePermissions
+                                                    .OrderBy(x => x.Role?.Name))
+                                            {
+                                                <span class="badge
+                                                             bg-light
+                                                             text-dark
+                                                             border
+                                                             me-1 mb-1">
+
+                                                    <i class="bi bi-person-badge me-1"></i>
+
+                                                    @(rp.Role?.Name
+                                                        ?? "Unknown Role")
+
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="badge
+                                                         bg-warning
+                                                         text-dark">
+
+                                                <i class="bi bi-exclamation-circle me-1"></i>
+
+                                                Not Assigned
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ACTIONS -->
+                                    @if (canEdit || canDelete)
+                                    {
+                                        <td class="text-end px-3">
+
+                                            @if (canEdit)
+                                            {
+                                                <a asp-action="EditPermission"
+                                                   asp-route-id="@permission.Id"
+                                                   class="btn btn-sm
+                                                          btn-outline-primary
+                                                          me-1"
+                                                   title="Edit Permission">
+
+                                                    <i class="bi bi-pencil"></i>
+
+                                                </a>
+                                            }
+
+
+                                            @if (canDelete)
+                                            {
+                                                <a asp-action="DeletePermission"
+                                                   asp-route-id="@permission.Id"
+                                                   class="btn btn-sm
+                                                          btn-outline-danger"
+                                                   title="Delete Permission">
+
+                                                    <i class="bi bi-trash"></i>
+
+                                                </a>
+                                            }
+
+                                        </td>
+                                    }
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <!-- EMPTY STATE -->
+
+                <div class="text-center py-5 px-3">
+
+                    <i class="bi bi-key
+                              text-muted fs-1"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No Permissions Found
+                    </h5>
+
+                    <p class="text-muted">
+
+                        There are currently no permissions
+                        configured in AssetNexus.
+
+                    </p>
+
+
+                    @if (canCreate)
+                    {
+                        <a asp-action="CreatePermission"
+                           class="btn btn-primary">
+
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Create Permission
+
+                        </a>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

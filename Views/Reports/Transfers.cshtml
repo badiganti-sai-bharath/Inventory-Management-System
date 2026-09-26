@@ -1,0 +1,523 @@
+@model IEnumerable<InventoryManagementSystem.Models.AssetTransfer>
+
+@{
+    ViewData["Title"] = "Transfer Report";
+
+    var transfers = Model.ToList();
+
+    var totalTransfers = transfers.Count;
+
+    var uniqueAssets = transfers
+        .Where(t => t.Asset != null)
+        .Select(t => t.AssetId)
+        .Distinct()
+        .Count();
+
+    var uniqueRecipients = transfers
+        .Where(t => t.ToUser != null)
+        .Select(t => t.ToUserId)
+        .Distinct()
+        .Count();
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-arrow-left-right text-primary me-2"></i>
+                Transfer Report
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Asset transfer history between users.
+
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+
+            <a asp-controller="AssetTransfers"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+
+                <i class="bi bi-arrow-left-right me-1"></i>
+                Transfers
+
+            </a>
+
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Reports
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- TOTAL TRANSFERS -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Total Transfers
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @totalTransfers
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    text-primary
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-arrow-left-right fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ASSETS TRANSFERRED -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Assets Transferred
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @uniqueAssets
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-success
+                                    bg-opacity-10
+                                    text-success
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-box-seam fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECIPIENTS -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Unique Recipients
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @uniqueRecipients
+                            </h3>
+
+                        </div>
+
+
+                        <div class="rounded-circle
+                                    bg-info
+                                    bg-opacity-10
+                                    text-info
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center"
+                             style="width:55px;height:55px;">
+
+                            <i class="bi bi-people fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSFER HISTORY -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex
+                        justify-content-between
+                        align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        <i class="bi bi-clock-history
+                                  text-primary me-2"></i>
+
+                        Transfer History
+
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+
+                        Complete asset movement history
+                        between organisational users.
+
+                    </p>
+
+                </div>
+
+
+                <span class="badge bg-primary">
+
+                    @totalTransfers Transfers
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (transfers.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover
+                                  align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="px-3">
+                                    Asset
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    From User
+                                </th>
+
+                                <th>
+                                    To User
+                                </th>
+
+                                <th>
+                                    Transferred By
+                                </th>
+
+                                <th>
+                                    Transfer Date
+                                </th>
+
+                                <th>
+                                    Remarks
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var transfer in transfers)
+                            {
+                                <tr>
+
+                                    <!-- ASSET -->
+
+                                    <td class="px-3">
+
+                                        <div class="fw-semibold">
+
+                                            @(transfer.Asset?.AssetCode
+                                                ?? "-")
+
+                                        </div>
+
+                                        <small class="text-muted">
+
+                                            @(transfer.Asset?.Name
+                                                ?? "Unknown Asset")
+
+                                        </small>
+
+                                    </td>
+
+
+                                    <!-- CATEGORY -->
+
+                                    <td>
+
+                                        @(transfer.Asset?.Category?.Name
+                                            ?? "-")
+
+                                    </td>
+
+
+                                    <!-- FROM USER -->
+
+                                    <td>
+
+                                        @if (transfer.FromUser != null)
+                                        {
+                                            <div class="fw-semibold">
+
+                                                @transfer.FromUser.FirstName
+                                                @transfer.FromUser.LastName
+
+                                            </div>
+
+                                            <small class="text-muted">
+
+                                                @transfer.FromUser.Email
+
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Unknown User
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- TO USER -->
+
+                                    <td>
+
+                                        @if (transfer.ToUser != null)
+                                        {
+                                            <div class="fw-semibold">
+
+                                                @transfer.ToUser.FirstName
+                                                @transfer.ToUser.LastName
+
+                                            </div>
+
+                                            <small class="text-muted">
+
+                                                @transfer.ToUser.Email
+
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Unknown User
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- TRANSFERRED BY -->
+
+                                    <td>
+
+                                        @if (transfer.TransferredByUser != null)
+                                        {
+                                            <div class="fw-semibold">
+
+                                                @transfer.TransferredByUser.FirstName
+                                                @transfer.TransferredByUser.LastName
+
+                                            </div>
+
+                                            <small class="text-muted">
+
+                                                @transfer.TransferredByUser.Email
+
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Unknown User
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- DATE -->
+
+                                    <td>
+
+                                        <span class="text-nowrap">
+
+                                            @transfer.TransferDate
+                                                .ToString("dd MMM yyyy")
+
+                                        </span>
+
+                                        <br />
+
+                                        <small class="text-muted">
+
+                                            @transfer.TransferDate
+                                                .ToString("hh:mm tt")
+
+                                        </small>
+
+                                    </td>
+
+
+                                    <!-- REMARKS -->
+
+                                    <td>
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            transfer.Remarks))
+                                        {
+                                            <span title="@transfer.Remarks">
+
+                                                @(transfer.Remarks.Length > 40
+                                                    ? transfer.Remarks.Substring(0, 40) + "..."
+                                                    : transfer.Remarks)
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <!-- EMPTY STATE -->
+
+                <div class="text-center py-5 px-3">
+
+                    <i class="bi bi-arrow-left-right
+                              text-muted fs-1"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No Transfer Records Found
+                    </h5>
+
+                    <p class="text-muted mb-3">
+
+                        There are currently no asset transfer
+                        records to display.
+
+                    </p>
+
+
+                    <a asp-controller="AssetTransfers"
+                       asp-action="Index"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-arrow-left-right me-1"></i>
+                        Go to Transfers
+
+                    </a>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

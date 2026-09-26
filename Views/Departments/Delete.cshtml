@@ -1,0 +1,298 @@
+@model InventoryManagementSystem.Models.Department
+
+@{
+    ViewData["Title"] = "Delete Department";
+
+    bool hasUsers = Model.Users?.Any() ?? false;
+    bool hasAssets = Model.Assets?.Any() ?? false;
+    bool canDelete = !hasUsers && !hasAssets;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-trash text-danger me-2"></i>
+                Delete Department
+            </h2>
+
+            <p class="text-muted mb-0">
+                Review the department before deleting it.
+            </p>
+        </div>
+
+        <a asp-controller="Departments"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Departments
+
+        </a>
+
+    </div>
+
+
+    <!-- DELETE CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header
+                    @(canDelete ? "bg-danger" : "bg-warning")
+                    text-white py-3">
+
+            <h5 class="mb-0 fw-bold">
+
+                @if (canDelete)
+                {
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span>Confirm Department Deletion</span>
+                }
+                else
+                {
+                    <i class="bi bi-shield-exclamation me-2"></i>
+                    <span>Department Cannot Be Deleted</span>
+                }
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            @if (canDelete)
+            {
+                <!-- DELETE WARNING -->
+                <div class="alert alert-danger">
+
+                    <div class="d-flex">
+
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                        <div>
+
+                            <strong>
+                                Are you sure you want to permanently delete this department?
+                            </strong>
+
+                            <p class="mb-0 mt-1">
+                                This action cannot be undone.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <!-- CANNOT DELETE WARNING -->
+                <div class="alert alert-warning">
+
+                    <div class="d-flex">
+
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                        <div>
+
+                            <strong>
+                                This department cannot be deleted.
+                            </strong>
+
+                            <p class="mb-0 mt-1">
+                                Departments with associated users or assets
+                                cannot be permanently deleted.
+                                Deactivate the department instead.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+
+            <!-- DEPARTMENT INFORMATION -->
+            <div class="card border-0 bg-light mb-4">
+
+                <div class="card-body">
+
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Department Information
+                    </h6>
+
+                    <dl class="row mb-0">
+
+                        <!-- DEPARTMENT -->
+                        <dt class="col-sm-3">
+                            Department
+                        </dt>
+
+                        <dd class="col-sm-9 fw-semibold">
+                            @Model.Name
+                        </dd>
+
+
+                        <!-- ORGANISATION -->
+                        <dt class="col-sm-3">
+                            Organisation
+                        </dt>
+
+                        <dd class="col-sm-9">
+                            @(Model.Organisation?.Name ?? "Not assigned")
+                        </dd>
+
+
+                        <!-- STATUS -->
+                        <dt class="col-sm-3">
+                            Status
+                        </dt>
+
+                        <dd class="col-sm-9">
+
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">
+                                    Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    Inactive
+                                </span>
+                            }
+
+                        </dd>
+
+
+                        <!-- USERS -->
+                        <dt class="col-sm-3">
+                            Associated Users
+                        </dt>
+
+                        <dd class="col-sm-9">
+
+                            @if (hasUsers)
+                            {
+                                <span class="badge bg-danger">
+                                    @Model.Users!.Count
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    0
+                                </span>
+                            }
+
+                        </dd>
+
+
+                        <!-- ASSETS -->
+                        <dt class="col-sm-3">
+                            Associated Assets
+                        </dt>
+
+                        <dd class="col-sm-9">
+
+                            @if (hasAssets)
+                            {
+                                <span class="badge bg-danger">
+                                    @Model.Assets!.Count
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    0
+                                </span>
+                            }
+
+                        </dd>
+
+
+                        <!-- CREATED DATE -->
+                        <dt class="col-sm-3">
+                            Created
+                        </dt>
+
+                        <dd class="col-sm-9">
+                            @Model.CreatedDate.ToString("dd MMM yyyy, hh:mm tt")
+                        </dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+            <div class="d-flex justify-content-end gap-2">
+
+                <a asp-controller="Departments"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+
+                </a>
+
+
+                @if (canDelete)
+                {
+                    <form asp-controller="Departments"
+                          asp-action="Delete"
+                          method="post"
+                          onsubmit="return confirm('Are you sure you want to permanently delete this department?');">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               asp-for="Id" />
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            <i class="bi bi-trash me-1"></i>
+                            Delete Department
+
+                        </button>
+
+                    </form>
+                }
+                else
+                {
+                    <form asp-controller="Departments"
+                          asp-action="ToggleStatus"
+                          asp-route-id="@Model.Id"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="btn btn-warning">
+
+                            <i class="bi bi-pause-circle me-1"></i>
+                            Deactivate Department
+
+                        </button>
+
+                    </form>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,686 @@
+@model IEnumerable<InventoryManagementSystem.Models.InventoryManager>
+
+@{
+    ViewData["Title"] = "Inventory Executives";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ===================================================== -->
+    <!-- HEADER -->
+    <!-- ===================================================== -->
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                Inventory Executives
+            </h2>
+
+            <p class="text-muted mb-0">
+                Manage Inventory Executive accounts and access.
+            </p>
+        </div>
+
+        <div class="mt-3 mt-md-0">
+
+            <a asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="bi bi-person-plus me-2"></i>
+
+                Add Inventory Executive
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- SUCCESS MESSAGE -->
+    <!-- ===================================================== -->
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ===================================================== -->
+    <!-- ERROR MESSAGE -->
+    <!-- ===================================================== -->
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ===================================================== -->
+    <!-- SUMMARY -->
+    <!-- ===================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- TOTAL -->
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Total Executives
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                @Model.Count()
+                            </h3>
+
+                        </div>
+
+                        <div class="rounded-circle
+                                    bg-primary
+                                    bg-opacity-10
+                                    p-3">
+
+                            <i class="bi bi-people text-primary fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIVE -->
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Active
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                @Model.Count(x =>
+                                    x.IsActive &&
+                                    x.User != null &&
+                                    x.User.IsActive)
+
+                            </h3>
+
+                        </div>
+
+                        <div class="rounded-circle
+                                    bg-success
+                                    bg-opacity-10
+                                    p-3">
+
+                            <i class="bi bi-person-check text-success fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- INACTIVE -->
+        <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Inactive
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                @Model.Count(x =>
+                                    !x.IsActive ||
+                                    x.User == null ||
+                                    !x.User.IsActive)
+
+                            </h3>
+
+                        </div>
+
+                        <div class="rounded-circle
+                                    bg-secondary
+                                    bg-opacity-10
+                                    p-3">
+
+                            <i class="bi bi-person-x text-secondary fs-4"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- INVENTORY EXECUTIVE TABLE -->
+    <!-- ===================================================== -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 py-3">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+                        Inventory Executive Accounts
+                    </h5>
+
+                    <small class="text-muted">
+                        Accounts managed by the Asset Manager
+                    </small>
+
+                </div>
+
+                <span class="badge bg-primary">
+                    @Model.Count() Accounts
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th class="px-4">
+                                    Employee ID
+                                </th>
+
+                                <th>
+                                    Name
+                                </th>
+
+                                <th>
+                                    Email
+                                </th>
+
+                                <th>
+                                    Username
+                                </th>
+
+                                <th>
+                                    Department
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Created
+                                </th>
+
+                                <th class="text-center">
+                                    Actions
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var item in Model)
+                            {
+                                var user = item.User;
+
+                                <tr>
+
+                                    <!-- ================================================= -->
+                                    <!-- EMPLOYEE ID -->
+                                    <!-- ================================================= -->
+
+                                    <td class="px-4">
+
+                                        @if (user != null)
+                                        {
+                                            <span class="fw-semibold">
+                                                @user.EmployeeId
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- NAME -->
+                                    <!-- ================================================= -->
+
+                                    <td>
+
+                                        @if (user != null)
+                                        {
+                                            <div class="d-flex align-items-center">
+
+                                                <div class="rounded-circle
+                                                            bg-primary
+                                                            bg-opacity-10
+                                                            text-primary
+                                                            d-flex
+                                                            align-items-center
+                                                            justify-content-center
+                                                            me-2"
+                                                     style="width:40px;height:40px;">
+
+                                                    @if (!string.IsNullOrWhiteSpace(user.FirstName))
+                                                    {
+                                                        @user.FirstName.Substring(0, 1).ToUpper()
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="bi bi-person"></i>
+                                                    }
+
+                                                </div>
+
+
+                                                <div>
+
+                                                    <div class="fw-semibold">
+
+                                                        @user.FirstName
+                                                        @user.LastName
+
+                                                    </div>
+
+                                                    <small class="text-muted">
+                                                        Inventory Executive
+                                                    </small>
+
+                                                </div>
+
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                User record unavailable
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- EMAIL -->
+                                    <!-- ================================================= -->
+
+                                    <td>
+
+                                        @if (user != null)
+                                        {
+                                            <span>
+                                                @user.Email
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- USERNAME -->
+                                    <!-- ================================================= -->
+
+                                    <td>
+
+                                        @if (user != null)
+                                        {
+                                            <span class="badge bg-light text-dark border">
+                                                @user.Username
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- DEPARTMENT -->
+                                    <!-- ================================================= -->
+
+                                    <td>
+
+                                        @if (user != null)
+                                        {
+                                            @if (!string.IsNullOrWhiteSpace(user.Department))
+                                            {
+                                                <span>
+                                                    @user.Department
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">
+                                                    General
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- STATUS -->
+                                    <!-- ================================================= -->
+
+                                    <td>
+
+                                        @if (item.IsActive &&
+                                             user != null &&
+                                             user.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+
+                                                <i class="bi bi-check-circle me-1"></i>
+
+                                                Active
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+
+                                                <i class="bi bi-x-circle me-1"></i>
+
+                                                Inactive
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- CREATED -->
+                                    <!-- ================================================= -->
+
+                                    <td>
+
+                                        <small class="text-muted">
+
+                                            @item.CreatedDate.ToString("dd MMM yyyy")
+
+                                        </small>
+
+                                    </td>
+
+
+                                    <!-- ================================================= -->
+                                    <!-- ACTIONS - 3 DOT MENU -->
+                                    <!-- ================================================= -->
+
+                                    <td class="text-center">
+
+                                        <div class="dropdown">
+
+                                            <!-- THREE DOT BUTTON -->
+                                            <button type="button"
+                                                    class="btn btn-outline-secondary btn-sm action-menu-btn"
+                                                    data-bs-toggle="dropdown"
+                                                    data-bs-boundary="viewport"
+                                                    aria-expanded="false"
+                                                    title="More actions">
+
+                                                <i class="bi bi-three-dots-vertical"></i>
+
+                                            </button>
+
+
+                                            <!-- DROPDOWN MENU -->
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+
+                                                <!-- VIEW DETAILS -->
+                                                <li>
+
+                                                    <a asp-action="Details"
+                                                       asp-route-id="@item.Id"
+                                                       class="dropdown-item">
+
+                                                        <i class="bi bi-eye text-primary me-2"></i>
+
+                                                        View Details
+
+                                                    </a>
+
+                                                </li>
+
+
+                                                <!-- EDIT -->
+                                                <li>
+
+                                                    <a asp-action="Edit"
+                                                       asp-route-id="@item.Id"
+                                                       class="dropdown-item">
+
+                                                        <i class="bi bi-pencil-square text-warning me-2"></i>
+
+                                                        Edit Executive
+
+                                                    </a>
+
+                                                </li>
+
+
+                                                <!-- ACTIVATE / DEACTIVATE -->
+                                                <li>
+
+                                                    <form asp-action="ToggleStatus"
+                                                          asp-route-id="@item.Id"
+                                                          method="post"
+                                                          class="m-0">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        @if (item.IsActive &&
+                                                             user != null &&
+                                                             user.IsActive)
+                                                        {
+                                                            <button type="submit"
+                                                                    class="dropdown-item"
+                                                                    onclick="return confirm('Are you sure you want to deactivate this Inventory Executive?');">
+
+                                                                <i class="bi bi-person-x text-warning me-2"></i>
+
+                                                                Deactivate Executive
+
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="submit"
+                                                                    class="dropdown-item"
+                                                                    onclick="return confirm('Activate this Inventory Executive account?');">
+
+                                                                <i class="bi bi-person-check text-success me-2"></i>
+
+                                                                Activate Executive
+
+                                                            </button>
+                                                        }
+
+                                                    </form>
+
+                                                </li>
+
+
+                                                <!-- DIVIDER -->
+                                                <li>
+                                                    <hr class="dropdown-divider">
+                                                </li>
+
+
+                                                <!-- DELETE -->
+                                                <li>
+
+                                                    <a asp-action="Delete"
+                                                       asp-route-id="@item.Id"
+                                                       class="dropdown-item text-danger"
+                                                       onclick="return confirm('Are you sure you want to delete this Inventory Executive?');">
+
+                                                        <i class="bi bi-trash3 me-2"></i>
+
+                                                        Delete Executive
+
+                                                    </a>
+
+                                                </li>
+
+                                            </ul>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <!-- ================================================= -->
+                <!-- EMPTY STATE -->
+                <!-- ================================================= -->
+
+                <div class="text-center py-5">
+
+                    <div class="mb-3">
+
+                        <i class="bi bi-person-badge fs-1 text-muted"></i>
+
+                    </div>
+
+                    <h5 class="fw-bold">
+                        No Inventory Executives Found
+                    </h5>
+
+                    <p class="text-muted">
+                        No Inventory Executive accounts have been created yet.
+                    </p>
+
+                    <a asp-action="Create"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-person-plus me-2"></i>
+
+                        Create First Executive
+
+                    </a>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

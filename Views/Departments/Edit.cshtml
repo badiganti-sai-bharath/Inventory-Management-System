@@ -1,0 +1,194 @@
+@model InventoryManagementSystem.Models.Department
+
+@{
+    ViewData["Title"] = "Edit Department";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-pencil-square text-primary me-2"></i>
+                Edit Department
+            </h2>
+
+            <p class="text-muted mb-0">
+                Update department information.
+            </p>
+        </div>
+
+        <a asp-controller="Departments"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Departments
+
+        </a>
+
+    </div>
+
+
+    <!-- VALIDATION SUMMARY -->
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger"
+         role="alert">
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-diagram-3 me-2 text-primary"></i>
+                Department Information
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <form asp-controller="Departments"
+                  asp-action="Edit"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <!-- HIDDEN FIELDS -->
+                <input type="hidden"
+                       asp-for="Id" />
+
+                <input type="hidden"
+                       asp-for="CreatedDate" />
+
+
+                <div class="row g-4">
+
+                    <!-- DEPARTMENT NAME -->
+                    <div class="col-md-6">
+
+                        <label asp-for="Name"
+                               class="form-label fw-semibold">
+
+                            Department Name
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Enter department name"
+                               autocomplete="off" />
+
+                        <span asp-validation-for="Name"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ORGANISATION -->
+                    <div class="col-md-6">
+
+                        <label asp-for="OrganisationId"
+                               class="form-label fw-semibold">
+
+                            Organisation
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <select asp-for="OrganisationId"
+                                class="form-select"
+                                asp-items="ViewBag.Organisation">
+
+                            <option value="">
+                                -- Select Organisation --
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="OrganisationId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+                    <div class="col-md-6">
+
+                        <label asp-for="IsActive"
+                               class="form-label fw-semibold">
+
+                            Status
+
+                        </label>
+
+                        <select asp-for="IsActive"
+                                class="form-select">
+
+                            <option value="true">
+                                Active
+                            </option>
+
+                            <option value="false">
+                                Inactive
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="IsActive"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a asp-controller="Departments"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Update Department
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync(
+            "_ValidationScriptsPartial");
+    }
+
+}
