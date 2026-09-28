@@ -29,6 +29,7 @@ namespace InventoryManagementSystem.Controllers
             _emailService = emailService;
         }
 
+
         // =========================================================
         // LOGIN - GET
         // =========================================================
@@ -39,6 +40,8 @@ namespace InventoryManagementSystem.Controllers
         {
             ViewBag.ReturnUrl = returnUrl;
 
+            ViewBag.ActiveTab = "login";
+
             return View(
                 new AccountViewModel
                 {
@@ -46,6 +49,7 @@ namespace InventoryManagementSystem.Controllers
                     Register = new RegisterViewModel()
                 });
         }
+
 
         // =========================================================
         // LOGIN - POST
@@ -55,94 +59,91 @@ namespace InventoryManagementSystem.Controllers
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(
-            AccountViewModel model,
+            [Bind(Prefix = "Login")] LoginViewModel model,
             string? returnUrl = null)
         {
             ViewBag.ReturnUrl = returnUrl;
+            ViewBag.ActiveTab = "login";
 
-            // =====================================================
-            // IMPORTANT
-            //
-            // AccountViewModel contains BOTH:
-            //
-            // Login
-            // Register
-            //
-            // During login, Register fields are empty.
-            // Therefore remove registration validation errors.
-            // Otherwise ModelState.IsValid can become false before
-            // the login code is executed.
-            // =====================================================
-
-            var registerValidationKeys = ModelState
-                .Where(x =>
-                    x.Key.StartsWith(
-                        "Register.",
-                        StringComparison.OrdinalIgnoreCase))
-                .Select(x => x.Key)
-                .ToList();
-
-            foreach (var key in registerValidationKeys)
-            {
-                ModelState.Remove(key);
-            }
-
-            // =====================================================
-            // LOGIN VALIDATION
-            // =====================================================
+            // -------------------------------------------------
+            // BASIC VALIDATION
+            // -------------------------------------------------
 
             if (!ModelState.IsValid)
             {
-                return View(model);
+                return View(
+                    "Login",
+                    new AccountViewModel
+                    {
+                        Login = model,
+                        Register = new RegisterViewModel()
+                    });
             }
 
-            // =====================================================
-            // CHECK LOGIN OBJECT
-            // =====================================================
-
-            if (model.Login == null)
+            if (model == null)
             {
                 ModelState.AddModelError(
                     "",
                     "Login information is required.");
 
-                return View(model);
+                return View(
+                    "Login",
+                    new AccountViewModel
+                    {
+                        Login = new LoginViewModel(),
+                        Register = new RegisterViewModel()
+                    });
             }
 
-            if (string.IsNullOrWhiteSpace(model.Login.Email))
+            if (string.IsNullOrWhiteSpace(model.Email))
             {
                 ModelState.AddModelError(
                     "Login.Email",
                     "Email address is required.");
 
-                return View(model);
+                return View(
+                    "Login",
+                    new AccountViewModel
+                    {
+                        Login = model,
+                        Register = new RegisterViewModel()
+                    });
             }
 
-            if (string.IsNullOrWhiteSpace(model.Login.Password))
+            if (string.IsNullOrWhiteSpace(model.Password))
             {
                 ModelState.AddModelError(
                     "Login.Password",
                     "Password is required.");
 
-                return View(model);
+                return View(
+                    "Login",
+                    new AccountViewModel
+                    {
+                        Login = model,
+                        Register = new RegisterViewModel()
+                    });
             }
 
-            // =====================================================
+            // -------------------------------------------------
             // NORMALIZE EMAIL
-            // =====================================================
+            // -------------------------------------------------
 
-            string email = model.Login.Email
+            string email = model.Email
                 .Trim()
                 .ToLowerInvariant();
 
-            // =====================================================
-            // FIND USER
-            // =====================================================
+            // -------------------------------------------------
+            // FIND REGISTERED USER BY EMAIL
+            // -------------------------------------------------
 
             var user = await _context.Users
                 .Include(u => u.Role)
+                    .ThenInclude(r => r!.RolePermissions)
+                        .ThenInclude(rp => rp.Permission)
                 .FirstOrDefaultAsync(
-                    u => u.Email.ToLower() == email);
+                    u => u.Email != null &&
+                         u.Email.ToLower() == email);
 
             if (user == null)
             {
@@ -150,12 +151,18 @@ namespace InventoryManagementSystem.Controllers
                     "Login.Email",
                     "Invalid email or password.");
 
-                return View(model);
+                return View(
+                    "Login",
+                    new AccountViewModel
+                    {
+                        Login = model,
+                        Register = new RegisterViewModel()
+                    });
             }
 
-            // =====================================================
-            // CHECK ACTIVE STATUS
-            // =====================================================
+            // -------------------------------------------------
+            // CHECK ACCOUNT STATUS
+            // -------------------------------------------------
 
             if (!user.IsActive)
             {
@@ -163,82 +170,67 @@ namespace InventoryManagementSystem.Controllers
                     "Login.Email",
                     "Your account is inactive. Please contact the administrator.");
 
-                return View(model);
+                return View(
+                    "Login",
+                    new AccountViewModel
+                    {
+                        Login = model,
+                        Register = new RegisterViewModel()
+                    });
             }
 
-            // =====================================================
-            // VERIFY PASSWORD
-            // =====================================================
+            // -------------------------------------------------
+            // CHECK ROLE
+            // -------------------------------------------------
 
-            bool passwordValid =
+            if (user.Role == null)
+            {
+                ModelState.AddModelError(
+                    "Login.Email",
+                    "Your account does not have a valid role.");
+
+                return View(
+                    "Login",
+                    new AccountViewModel
+                    {
+                        Login = model,
+                        Register = new RegisterViewModel()
+                    });
+            }
+
+            // -------------------------------------------------
+            // VERIFY PASSWORD
+            // IMPORTANT:
+            // PasswordService expects:
+            // VerifyPassword(enteredPassword, storedHash)
+            // -------------------------------------------------
+
+            bool passwordMatches =
                 _passwordService.VerifyPassword(
-                    model.Login.Password,
+                    model.Password,
                     user.PasswordHash);
 
-            if (!passwordValid)
+            if (!passwordMatches)
             {
                 ModelState.AddModelError(
                     "Login.Password",
                     "Invalid email or password.");
 
-                return View(model);
+                return View(
+                    "Login",
+                    new AccountViewModel
+                    {
+                        Login = model,
+                        Register = new RegisterViewModel()
+                    });
             }
 
-            // =====================================================
-            // BUILD CLAIMS
-            // =====================================================
+            // -------------------------------------------------
+            // DETERMINE ACCOUNT TYPE
+            // -------------------------------------------------
 
-            var claims = new List<Claim>
-            {
-                new Claim(
-                    ClaimTypes.NameIdentifier,
-                    user.Id.ToString()),
-
-                new Claim(
-                    ClaimTypes.Name,
-                    user.Username ?? string.Empty),
-
-                new Claim(
-                    ClaimTypes.Email,
-                    user.Email ?? string.Empty),
-
-                new Claim(
-                    "FirstName",
-                    user.FirstName ?? string.Empty),
-
-                new Claim(
-                    "LastName",
-                    user.LastName ?? string.Empty)
-            };
-
-            // =====================================================
-            // ROLE CLAIM
-            // =====================================================
-
-            string roleName =
-                user.Role?.Name ?? "User";
-
-            claims.Add(
-                new Claim(
-                    ClaimTypes.Role,
-                    roleName));
-
-            // =====================================================
-            // ACCOUNT TYPE
-            //
-            // DashboardController expects EXACT values:
-            //
-            // AssetManager
-            // InventoryExecutive
-            // User
-            //
-            // =====================================================
-
+            string roleName = user.Role.Name ?? "User";
             string accountType = "User";
-
-            // =====================================================
-            // ASSET MANAGER
-            // =====================================================
 
             if (roleName.Equals(
                     "Asset Manager",
@@ -257,20 +249,19 @@ namespace InventoryManagementSystem.Controllers
                 }
                 else
                 {
-                    // Role says Asset Manager but there is no
-                    // active AssetManager mapping.
                     ModelState.AddModelError(
                         "",
                         "Asset Manager account is not configured correctly.");
 
-                    return View(model);
+                    return View(
+                        "Login",
+                        new AccountViewModel
+                        {
+                            Login = model,
+                            Register = new RegisterViewModel()
+                        });
                 }
             }
-
-            // =====================================================
-            // INVENTORY EXECUTIVE
-            // =====================================================
-
             else if (roleName.Equals(
                          "Inventory Executive",
                          StringComparison.OrdinalIgnoreCase))
@@ -288,88 +279,107 @@ namespace InventoryManagementSystem.Controllers
                 }
                 else
                 {
-                    // Role says Inventory Executive but there is
-                    // no active InventoryManager mapping.
                     ModelState.AddModelError(
                         "",
                         "Inventory Executive account is not configured correctly.");
 
-                    return View(model);
+                    return View(
+                        "Login",
+                        new AccountViewModel
+                        {
+                            Login = model,
+                            Register = new RegisterViewModel()
+                        });
                 }
             }
-
-            // =====================================================
-            // NORMAL USER
-            // =====================================================
-
             else
             {
+                // Every public registration is a normal User.
                 accountType = "User";
             }
 
-            // =====================================================
-            // ACCOUNT TYPE CLAIM
-            // =====================================================
+            // -------------------------------------------------
+            // CREATE CLAIMS
+            // -------------------------------------------------
 
-            claims.Add(
+            var claims = new List<Claim>
+            {
+                new Claim(
+                    ClaimTypes.NameIdentifier,
+                    user.Id.ToString()),
+
+                new Claim(
+                    ClaimTypes.Name,
+                    $"{user.FirstName} {user.LastName}".Trim()),
+
+                new Claim(
+                    ClaimTypes.Email,
+                    user.Email ?? string.Empty),
+
+                new Claim(
+                    "Username",
+                    user.Username ?? string.Empty),
+
+                new Claim(
+                    "EmployeeId",
+                    user.EmployeeId ?? string.Empty),
+
+                new Claim(
+                    ClaimTypes.Role,
+                    roleName),
+
                 new Claim(
                     "AccountType",
-                    accountType));
+                    accountType)
+            };
 
-            // =====================================================
-            // LOAD PERMISSIONS
-            // =====================================================
+            // -------------------------------------------------
+            // ADD PERMISSIONS
+            // -------------------------------------------------
 
-            var permissions =
-                await _context.RolePermissions
-                    .Where(rp =>
-                        rp.RoleId == user.RoleId)
-                    .Include(rp => rp.Permission)
-                    .Select(rp => rp.Permission!.Name)
-                    .ToListAsync();
-
-            foreach (var permission in permissions)
+            if (user.Role.RolePermissions != null)
             {
-                claims.Add(
-                    new Claim(
-                        "Permission",
-                        permission));
+                foreach (var rolePermission
+                    in user.Role.RolePermissions)
+                {
+                    if (rolePermission.Permission != null &&
+                        !string.IsNullOrWhiteSpace(
+                            rolePermission.Permission.Name))
+                    {
+                        claims.Add(
+                            new Claim(
+                                "Permission",
+                                rolePermission.Permission.Name));
+                    }
+                }
             }
 
-            // =====================================================
-            // CREATE IDENTITY
-            // =====================================================
+            // -------------------------------------------------
+            // SIGN IN
+            // -------------------------------------------------
 
-            var identity =
-                new ClaimsIdentity(
-                    claims,
-                    "InventoryCookie");
+            var identity = new ClaimsIdentity(
+                claims,
+                "InventoryCookie");
 
             var principal =
                 new ClaimsPrincipal(identity);
-
-            // =====================================================
-            // SIGN IN
-            // =====================================================
 
             await HttpContext.SignInAsync(
                 "InventoryCookie",
                 principal,
                 new AuthenticationProperties
                 {
-                    IsPersistent =
-                        model.Login.RememberMe,
-
-                    ExpiresUtc =
-                        DateTimeOffset.UtcNow.AddHours(
-                            model.Login.RememberMe
-                                ? 24 * 30
-                                : 8)
+                    IsPersistent = model.RememberMe,
+                    AllowRefresh = true
                 });
 
-            // =====================================================
-            // RETURN URL
-            // =====================================================
+            TempData["SuccessMessage"] =
+                $"Login successful! Welcome to AssetNexus, {user.FirstName}.";
+
+            // -------------------------------------------------
+            // SAFE RETURN URL
+            // -------------------------------------------------
 
             if (!string.IsNullOrWhiteSpace(returnUrl) &&
                 Url.IsLocalUrl(returnUrl))
@@ -377,9 +387,9 @@ namespace InventoryManagementSystem.Controllers
                 return Redirect(returnUrl);
             }
 
-            // =====================================================
-            // ASSET MANAGER DASHBOARD
-            // =====================================================
+            // -------------------------------------------------
+            // ROLE-BASED DASHBOARD
+            // -------------------------------------------------
 
             if (accountType == "AssetManager")
             {
@@ -388,10 +398,6 @@ namespace InventoryManagementSystem.Controllers
                     "Dashboard");
             }
 
-            // =====================================================
-            // INVENTORY EXECUTIVE DASHBOARD
-            // =====================================================
-
             if (accountType == "InventoryExecutive")
             {
                 return RedirectToAction(
@@ -399,94 +405,271 @@ namespace InventoryManagementSystem.Controllers
                     "Dashboard");
             }
 
-            // =====================================================
-            // NORMAL USER DASHBOARD
-            // =====================================================
-
+            // Normal registered user
             return RedirectToAction(
                 "UserDashboard",
                 "Dashboard");
         }
 
+
         // =========================================================
         // REGISTER - GET
+        //
+        // Registration is now displayed on Login.cshtml.
+        // This action is kept only for compatibility.
         // =========================================================
 
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Register()
         {
-            return View(
-                new RegisterViewModel());
+            return RedirectToAction(
+                nameof(Login));
         }
+
 
         // =========================================================
         // REGISTER - POST
-        // PUBLIC REGISTRATION CREATES NORMAL USER ONLY
+        //
+        // Creates a NORMAL USER account.
+        // Registration errors return to Login.cshtml
+        // with the REGISTER tab active.
         // =========================================================
 
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(
-            RegisterViewModel model)
+            [Bind(Prefix = "Register")] RegisterViewModel model)
         {
-            if (!ModelState.IsValid)
+            ViewBag.ActiveTab = "register";
+
+            // =====================================================
+            // CHECK REGISTRATION OBJECT
+            // =====================================================
+
+            if (model == null)
             {
-                return View(model);
+                ModelState.AddModelError(
+                    "",
+                    "Registration information is required.");
+
+                return ReturnRegisterView(new RegisterViewModel());
             }
 
             // =====================================================
-            // NORMALIZE EMAIL
+            // FIRST NAME
             // =====================================================
 
-            string email =
-                model.Email
-                    .Trim()
-                    .ToLowerInvariant();
-
-            string username =
-                model.Username
-                    .Trim();
+            if (string.IsNullOrWhiteSpace(model.FirstName))
+            {
+                ModelState.AddModelError(
+                    "Register.FirstName",
+                    "First name is required.");
+            }
+            else if (model.FirstName.Trim().Length < 2)
+            {
+                ModelState.AddModelError(
+                    "Register.FirstName",
+                    "First name must contain at least 2 characters.");
+            }
 
             // =====================================================
-            // DUPLICATE EMAIL
+            // LAST NAME
+            // =====================================================
+
+            if (string.IsNullOrWhiteSpace(model.LastName))
+            {
+                ModelState.AddModelError(
+                    "Register.LastName",
+                    "Last name is required.");
+            }
+            else if (model.LastName.Trim().Length < 2)
+            {
+                ModelState.AddModelError(
+                    "Register.LastName",
+                    "Last name must contain at least 2 characters.");
+            }
+
+            // =====================================================
+            // EMAIL
+            // =====================================================
+
+            string email = model.Email?.Trim().ToLowerInvariant() ?? "";
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                ModelState.AddModelError(
+                    "Register.Email",
+                    "Email address is required.");
+            }
+            else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute()
+                         .IsValid(email))
+            {
+                ModelState.AddModelError(
+                    "Register.Email",
+                    "Please enter a valid email address.");
+            }
+
+            // =====================================================
+            // USERNAME
+            // =====================================================
+
+            string username = model.Username?.Trim() ?? "";
+
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                ModelState.AddModelError(
+                    "Register.Username",
+                    "Username is required.");
+            }
+            else if (username.Length < 4)
+            {
+                ModelState.AddModelError(
+                    "Register.Username",
+                    "Username must contain at least 4 characters.");
+            }
+            else if (username.Length > 30)
+            {
+                ModelState.AddModelError(
+                    "Register.Username",
+                    "Username cannot contain more than 30 characters.");
+            }
+            else if (!System.Text.RegularExpressions.Regex.IsMatch(
+                         username,
+                         @"^[a-zA-Z0-9_.]+$"))
+            {
+                ModelState.AddModelError(
+                    "Register.Username",
+                    "Username can contain only letters, numbers, underscore (_) and dot (.).");
+            }
+
+            // =====================================================
+            // PASSWORD
+            // =====================================================
+
+            string password = model.Password ?? "";
+
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                ModelState.AddModelError(
+                    "Register.Password",
+                    "Password is required.");
+            }
+            else
+            {
+                if (password.Length < 8)
+                {
+                    ModelState.AddModelError(
+                        "Register.Password",
+                        "Password must contain at least 8 characters.");
+                }
+
+                if (!System.Text.RegularExpressions.Regex.IsMatch(
+                        password,
+                        @"[A-Z]"))
+                {
+                    ModelState.AddModelError(
+                        "Register.Password",
+                        "Password must contain at least one uppercase letter.");
+                }
+
+                if (!System.Text.RegularExpressions.Regex.IsMatch(
+                        password,
+                        @"[a-z]"))
+                {
+                    ModelState.AddModelError(
+                        "Register.Password",
+                        "Password must contain at least one lowercase letter.");
+                }
+
+                if (!System.Text.RegularExpressions.Regex.IsMatch(
+                        password,
+                        @"\d"))
+                {
+                    ModelState.AddModelError(
+                        "Register.Password",
+                        "Password must contain at least one number.");
+                }
+
+                if (!System.Text.RegularExpressions.Regex.IsMatch(
+                        password,
+                        @"[^a-zA-Z0-9]"))
+                {
+                    ModelState.AddModelError(
+                        "Register.Password",
+                        "Password must contain at least one special character.");
+                }
+            }
+
+            // =====================================================
+            // CONFIRM PASSWORD
+            // =====================================================
+
+            if (string.IsNullOrWhiteSpace(model.ConfirmPassword))
+            {
+                ModelState.AddModelError(
+                    "Register.ConfirmPassword",
+                    "Please confirm your password.");
+            }
+            else if (!string.Equals(
+                         password,
+                         model.ConfirmPassword,
+                         StringComparison.Ordinal))
+            {
+                ModelState.AddModelError(
+                    "Register.ConfirmPassword",
+                    "Passwords do not match.");
+            }
+
+            // =====================================================
+            // STOP IF VALIDATION FAILED
+            // =====================================================
+
+            if (!ModelState.IsValid)
+            {
+                return ReturnRegisterView(model);
+            }
+
+            // =====================================================
+            // CHECK DUPLICATE EMAIL
             // =====================================================
 
             bool emailExists =
                 await _context.Users
                     .AnyAsync(
                         u =>
-                            u.Email.ToLower() ==
-                            email);
+                            u.Email != null &&
+                            u.Email.ToLower() == email);
 
             if (emailExists)
             {
                 ModelState.AddModelError(
-                    "Email",
+                    "Register.Email",
                     "An account with this email already exists.");
 
-                return View(model);
+                return ReturnRegisterView(model);
             }
 
             // =====================================================
-            // DUPLICATE USERNAME
+            // CHECK DUPLICATE USERNAME
             // =====================================================
 
             bool usernameExists =
                 await _context.Users
                     .AnyAsync(
                         u =>
+                            u.Username != null &&
                             u.Username.ToLower() ==
-                            username.ToLower());
+                            username.ToLowerInvariant());
 
             if (usernameExists)
             {
                 ModelState.AddModelError(
-                    "Username",
+                    "Register.Username",
                     "This username is already taken.");
 
-                return View(model);
+                return ReturnRegisterView(model);
             }
 
             // =====================================================
@@ -503,18 +686,26 @@ namespace InventoryManagementSystem.Controllers
             {
                 ModelState.AddModelError(
                     "",
-                    "User role is not configured.");
+                    "User role is not configured. Please contact the administrator.");
 
-                return View(model);
+                return ReturnRegisterView(model);
             }
 
             // =====================================================
             // CREATE NORMAL USER
             // =====================================================
 
+            string employeeId =
+                "EMP" +
+                DateTime.Now.ToString(
+                    "yyyyMMddHHmmssfff");
+
             var user =
                 new User
                 {
+                    EmployeeId =
+                        employeeId,
+
                     FirstName =
                         model.FirstName.Trim(),
 
@@ -529,7 +720,13 @@ namespace InventoryManagementSystem.Controllers
 
                     PasswordHash =
                         _passwordService.HashPassword(
-                            model.Password),
+                            password),
+
+                    MobileNumber =
+                        null,
+
+                    Department =
+                        "General",
 
                     RoleId =
                         userRole.Id,
@@ -544,16 +741,43 @@ namespace InventoryManagementSystem.Controllers
                         DateTime.Now
                 };
 
+            // =====================================================
+            // SAVE USER
+            // =====================================================
+
             _context.Users.Add(user);
 
             await _context.SaveChangesAsync();
 
+            // =====================================================
+            // SUCCESS MESSAGE
+            // =====================================================
+
             TempData["SuccessMessage"] =
                 "Registration successful. Please login with your credentials.";
 
-            return RedirectToAction(
-                nameof(Login));
+            return RedirectToAction(nameof(Login));
         }
+
+
+        // =========================================================
+        // RETURN REGISTER VALIDATION ERRORS TO LOGIN.CSHTML
+        // =========================================================
+
+        private IActionResult ReturnRegisterView(
+            RegisterViewModel model)
+        {
+            ViewBag.ActiveTab = "register";
+
+            return View(
+                "Login",
+                new AccountViewModel
+                {
+                    Login = new LoginViewModel(),
+                    Register = model
+                });
+        }
+
 
         // =========================================================
         // FORGOT PASSWORD - GET
@@ -566,6 +790,7 @@ namespace InventoryManagementSystem.Controllers
             return View(
                 new ForgotPasswordViewModel());
         }
+
 
         // =========================================================
         // FORGOT PASSWORD - POST
@@ -582,10 +807,12 @@ namespace InventoryManagementSystem.Controllers
                 return View(model);
             }
 
+
             string email =
                 model.Email
                     .Trim()
                     .ToLowerInvariant();
+
 
             var user =
                 await _context.Users
@@ -593,6 +820,7 @@ namespace InventoryManagementSystem.Controllers
                         u =>
                             u.Email.ToLower() ==
                             email);
+
 
             // =====================================================
             // DON'T REVEAL WHETHER EMAIL EXISTS
@@ -614,6 +842,7 @@ namespace InventoryManagementSystem.Controllers
                     });
             }
 
+
             // =====================================================
             // INVALIDATE OLD TOKENS
             // =====================================================
@@ -626,10 +855,12 @@ namespace InventoryManagementSystem.Controllers
                             !t.IsUsed)
                     .ToListAsync();
 
+
             foreach (var token in oldTokens)
             {
                 token.IsUsed = true;
             }
+
 
             // =====================================================
             // GENERATE 6 DIGIT CODE
@@ -642,8 +873,10 @@ namespace InventoryManagementSystem.Controllers
                         1000000)
                     .ToString();
 
+
             string codeHash =
                 HashResetCode(code);
+
 
             // =====================================================
             // CREATE RESET TOKEN
@@ -668,10 +901,12 @@ namespace InventoryManagementSystem.Controllers
                         false
                 };
 
+
             _context.PasswordResetTokens.Add(
                 resetToken);
 
             await _context.SaveChangesAsync();
+
 
             // =====================================================
             // EMAIL CONTENT
@@ -681,9 +916,11 @@ namespace InventoryManagementSystem.Controllers
                 System.Net.WebUtility.HtmlEncode(
                     user.FirstName);
 
+
             string htmlBody = $"""
                 <!DOCTYPE html>
                 <html>
+
                 <head>
                     <meta charset="UTF-8">
                     <title>AssetNexus Password Reset</title>
@@ -728,6 +965,7 @@ namespace InventoryManagementSystem.Controllers
 
                         </div>
 
+
                         <div style="
                             padding:35px;
                             color:#333333;
@@ -750,6 +988,7 @@ namespace InventoryManagementSystem.Controllers
                                 Your verification code is:
                             </p>
 
+
                             <div style="
                                 background:#f0f4ff;
                                 border:1px solid #dbe5ff;
@@ -770,6 +1009,7 @@ namespace InventoryManagementSystem.Controllers
 
                             </div>
 
+
                             <p>
                                 This verification code is valid for
                                 <strong>10 minutes</strong>.
@@ -784,6 +1024,7 @@ namespace InventoryManagementSystem.Controllers
                             </p>
 
                         </div>
+
 
                         <div style="
                             background:#f8f9fa;
@@ -800,16 +1041,24 @@ namespace InventoryManagementSystem.Controllers
                     </div>
 
                 </body>
+
                 </html>
                 """;
+
+
+            // =====================================================
+            // SEND EMAIL
+            // =====================================================
 
             await _emailService.SendEmailAsync(
                 user.Email,
                 "AssetNexus - Password Reset Verification Code",
                 htmlBody);
 
+
             TempData["SuccessMessage"] =
                 "A verification code has been sent to your registered email address.";
+
 
             return RedirectToAction(
                 nameof(VerifyResetCode),
@@ -819,6 +1068,7 @@ namespace InventoryManagementSystem.Controllers
                         user.Email
                 });
         }
+
 
         // =========================================================
         // VERIFY RESET CODE - GET
@@ -835,6 +1085,7 @@ namespace InventoryManagementSystem.Controllers
                     nameof(ForgotPassword));
             }
 
+
             return View(
                 new ResetPasswordViewModel
                 {
@@ -842,6 +1093,7 @@ namespace InventoryManagementSystem.Controllers
                         email.Trim()
                 });
         }
+
 
         // =========================================================
         // VERIFY RESET CODE - POST
@@ -858,10 +1110,12 @@ namespace InventoryManagementSystem.Controllers
                 return View(model);
             }
 
+
             string email =
                 model.Email
                     .Trim()
                     .ToLowerInvariant();
+
 
             var user =
                 await _context.Users
@@ -869,6 +1123,7 @@ namespace InventoryManagementSystem.Controllers
                         u =>
                             u.Email.ToLower() ==
                             email);
+
 
             if (user == null ||
                 !user.IsActive)
@@ -879,6 +1134,7 @@ namespace InventoryManagementSystem.Controllers
 
                 return View(model);
             }
+
 
             // =====================================================
             // GET LATEST ACTIVE TOKEN
@@ -895,6 +1151,7 @@ namespace InventoryManagementSystem.Controllers
                             t.CreatedDate)
                     .FirstOrDefaultAsync();
 
+
             if (resetToken == null)
             {
                 ModelState.AddModelError(
@@ -903,6 +1160,7 @@ namespace InventoryManagementSystem.Controllers
 
                 return View(model);
             }
+
 
             // =====================================================
             // CHECK EXPIRY
@@ -924,6 +1182,7 @@ namespace InventoryManagementSystem.Controllers
                 return View(model);
             }
 
+
             // =====================================================
             // HASH ENTERED CODE
             // =====================================================
@@ -932,11 +1191,13 @@ namespace InventoryManagementSystem.Controllers
                 HashResetCode(
                     model.Code.Trim());
 
+
             bool codeMatches =
                 string.Equals(
                     resetToken.CodeHash,
                     enteredCodeHash,
                     StringComparison.OrdinalIgnoreCase);
+
 
             if (!codeMatches)
             {
@@ -946,6 +1207,7 @@ namespace InventoryManagementSystem.Controllers
 
                 return View(model);
             }
+
 
             // =====================================================
             // UPDATE PASSWORD
@@ -958,12 +1220,14 @@ namespace InventoryManagementSystem.Controllers
             user.UpdatedDate =
                 DateTime.Now;
 
+
             // =====================================================
             // MARK TOKEN USED
             // =====================================================
 
             resetToken.IsUsed =
                 true;
+
 
             // =====================================================
             // INVALIDATE OTHER TOKENS
@@ -978,21 +1242,26 @@ namespace InventoryManagementSystem.Controllers
                             t.Id != resetToken.Id)
                     .ToListAsync();
 
+
             foreach (var token in otherTokens)
             {
                 token.IsUsed =
                     true;
             }
 
+
             await _context.SaveChangesAsync();
+
 
             TempData["SuccessMessage"] =
                 "Your password has been reset successfully. " +
                 "Please login with your new password.";
 
+
             return RedirectToAction(
                 nameof(Login));
         }
+
 
         // =========================================================
         // HASH RESET CODE
@@ -1004,11 +1273,14 @@ namespace InventoryManagementSystem.Controllers
             byte[] bytes =
                 Encoding.UTF8.GetBytes(code);
 
+
             byte[] hash =
                 SHA256.HashData(bytes);
 
+
             return Convert.ToHexString(hash);
         }
+
 
         // =========================================================
         // LOGOUT
@@ -1021,9 +1293,11 @@ namespace InventoryManagementSystem.Controllers
             await HttpContext.SignOutAsync(
                 "InventoryCookie");
 
+
             return RedirectToAction(
                 nameof(Login));
         }
+
 
         // =========================================================
         // ACCESS DENIED
@@ -1034,6 +1308,7 @@ namespace InventoryManagementSystem.Controllers
         {
             return View();
         }
+
 
         // =========================================================
         // PROFILE
@@ -1046,12 +1321,14 @@ namespace InventoryManagementSystem.Controllers
             int userId =
                 GetCurrentUserId();
 
+
             var user =
                 await _context.Users
                     .Include(u => u.Role)
                     .FirstOrDefaultAsync(
                         u =>
                             u.Id == userId);
+
 
             if (user == null)
             {
@@ -1062,8 +1339,10 @@ namespace InventoryManagementSystem.Controllers
                     nameof(Login));
             }
 
+
             return View(user);
         }
+
 
         // =========================================================
         // CHANGE PASSWORD - GET
@@ -1075,6 +1354,7 @@ namespace InventoryManagementSystem.Controllers
         {
             return View();
         }
+
 
         // =========================================================
         // CHANGE PASSWORD - POST
@@ -1100,6 +1380,7 @@ namespace InventoryManagementSystem.Controllers
                     "Current password is required.");
             }
 
+
             // =====================================================
             // VALIDATE NEW PASSWORD
             // =====================================================
@@ -1112,6 +1393,7 @@ namespace InventoryManagementSystem.Controllers
                     "New password is required.");
             }
 
+
             // =====================================================
             // VALIDATE CONFIRM PASSWORD
             // =====================================================
@@ -1123,6 +1405,7 @@ namespace InventoryManagementSystem.Controllers
                     "confirmPassword",
                     "Confirm password is required.");
             }
+
 
             // =====================================================
             // CHECK PASSWORD MATCH
@@ -1138,6 +1421,7 @@ namespace InventoryManagementSystem.Controllers
                     "Passwords do not match.");
             }
 
+
             // =====================================================
             // CHECK PASSWORD LENGTH
             // =====================================================
@@ -1149,10 +1433,12 @@ namespace InventoryManagementSystem.Controllers
                     "Password must contain at least 8 characters.");
             }
 
+
             if (!ModelState.IsValid)
             {
                 return View();
             }
+
 
             // =====================================================
             // GET CURRENT USER
@@ -1161,17 +1447,20 @@ namespace InventoryManagementSystem.Controllers
             int userId =
                 GetCurrentUserId();
 
+
             var user =
                 await _context.Users
                     .FirstOrDefaultAsync(
                         u =>
                             u.Id == userId);
 
+
             if (user == null)
             {
                 return RedirectToAction(
                     nameof(Login));
             }
+
 
             // =====================================================
             // VERIFY CURRENT PASSWORD
@@ -1182,6 +1471,7 @@ namespace InventoryManagementSystem.Controllers
                     currentPassword!,
                     user.PasswordHash);
 
+
             if (!currentPasswordValid)
             {
                 ModelState.AddModelError(
@@ -1190,6 +1480,7 @@ namespace InventoryManagementSystem.Controllers
 
                 return View();
             }
+
 
             // =====================================================
             // UPDATE PASSWORD
@@ -1202,14 +1493,18 @@ namespace InventoryManagementSystem.Controllers
             user.UpdatedDate =
                 DateTime.Now;
 
+
             await _context.SaveChangesAsync();
+
 
             TempData["SuccessMessage"] =
                 "Your password has been changed successfully.";
 
+
             return RedirectToAction(
                 nameof(Profile));
         }
+
 
         // =========================================================
         // GET CURRENT USER ID
@@ -1221,12 +1516,14 @@ namespace InventoryManagementSystem.Controllers
                 User.FindFirstValue(
                     ClaimTypes.NameIdentifier);
 
+
             if (int.TryParse(
                     userId,
                     out int id))
             {
                 return id;
             }
+
 
             return 0;
         }

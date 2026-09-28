@@ -25,8 +25,13 @@ builder.Services.AddControllersWithViews();
 // DATABASE
 // ============================================================
 
+var databasePath = Path.Combine(
+    builder.Environment.ContentRootPath,
+    "assetnexus.db"
+);
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite("Data Source=assetnexus.db"));
+    options.UseSqlite($"Data Source={databasePath}"));
 
 
 // ============================================================

@@ -607,17 +607,16 @@ namespace InventoryManagementSystem.Controllers
                 int? currentUserId =
                     GetCurrentUserId();
 
-
-                if (currentUserId.HasValue)
-                {
-                    await _auditService.LogAsync(
-                        "Created",
-                        "Asset",
-                        asset.Id,
-                        currentUserId.Value,
-                        $"Asset '{asset.Name}' ({asset.AssetCode}) was created."
-                    );
-                }
+                // Always create an audit record after a successful asset creation.
+                // UserId is nullable in AuditLog, so the audit entry is still
+                // recorded even if the current user claim is unavailable.
+                await _auditService.LogAsync(
+                    "Created",
+                    "Asset",
+                    asset.Id,
+                    currentUserId,
+                    $"Asset '{asset.Name}' ({asset.AssetCode}) was created."
+                );
 
 
                 TempData["SuccessMessage"] =
@@ -795,17 +794,14 @@ namespace InventoryManagementSystem.Controllers
                     int? currentUserId =
                         GetCurrentUserId();
 
-
-                    if (currentUserId.HasValue)
-                    {
-                        await _auditService.LogAsync(
-                            "Updated",
-                            "Asset",
-                            existingAsset.Id,
-                            currentUserId.Value,
-                            $"Asset '{existingAsset.Name}' ({existingAsset.AssetCode}) was updated."
-                        );
-                    }
+                    // Always create an audit record after a successful asset update.
+                    await _auditService.LogAsync(
+                        "Updated",
+                        "Asset",
+                        existingAsset.Id,
+                        currentUserId,
+                        $"Asset '{existingAsset.Name}' ({existingAsset.AssetCode}) was updated."
+                    );
 
 
                     TempData["SuccessMessage"] =
@@ -958,7 +954,7 @@ namespace InventoryManagementSystem.Controllers
             int? currentUserId =
                 GetCurrentUserId();
 
-
+            // Notification is only sent when a valid user is available.
             if (currentUserId.HasValue)
             {
                 await _notificationService.NotifyAssetChangeAsync(
@@ -967,16 +963,17 @@ namespace InventoryManagementSystem.Controllers
                     assetName,
                     assetCode,
                     currentUserId.Value);
-
-
-                await _auditService.LogAsync(
-                    "Deleted",
-                    "Asset",
-                    id,
-                    currentUserId.Value,
-                    $"Asset '{assetName}' ({assetCode}) was deleted."
-                );
             }
+
+            // Always create an audit record after a successful asset deletion.
+            // The audit model allows UserId to be null.
+            await _auditService.LogAsync(
+                "Deleted",
+                "Asset",
+                id,
+                currentUserId,
+                $"Asset '{assetName}' ({assetCode}) was deleted."
+            );
 
 
             TempData["SuccessMessage"] =
@@ -1019,19 +1016,54 @@ namespace InventoryManagementSystem.Controllers
 
         private int? GetCurrentUserId()
         {
+            // Primary source: database User.Id stored in NameIdentifier during login.
             var userIdClaim =
-                User.FindFirstValue(
-                    ClaimTypes.NameIdentifier);
+                User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-
-            if (int.TryParse(
-                    userIdClaim,
-                    out int userId))
+            if (int.TryParse(userIdClaim, out int userId) && userId > 0)
             {
-                return userId;
+                // Make sure the ID actually exists before using it as the FK.
+                bool userExists = _context.Users.Any(u => u.Id == userId);
+
+                if (userExists)
+                {
+                    return userId;
+                }
             }
 
+            // Fallback: resolve the logged-in user by email.
+            var email =
+                User.FindFirstValue(ClaimTypes.Email);
 
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                var userByEmail = _context.Users
+                    .FirstOrDefault(u => u.Email == email);
+
+                if (userByEmail != null)
+                {
+                    return userByEmail.Id;
+                }
+            }
+
+            // Fallback: resolve the logged-in user by username/name.
+            var username =
+                User.FindFirstValue("Username") ??
+                User.Identity?.Name;
+
+            if (!string.IsNullOrWhiteSpace(username))
+            {
+                var userByUsername = _context.Users
+                    .FirstOrDefault(u => u.Username == username);
+
+                if (userByUsername != null)
+                {
+                    return userByUsername.Id;
+                }
+            }
+
+            // AuditLog.UserId is nullable, so CRUD audit logging can still
+            // continue even if no matching logged-in user can be resolved.
             return null;
         }
 

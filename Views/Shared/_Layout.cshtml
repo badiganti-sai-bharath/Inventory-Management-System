@@ -1659,80 +1659,132 @@
 
 
                         <!-- =================================================
-                             USER INFORMATION
+                             USER PROFILE DROPDOWN
                              ================================================= -->
 
-                        <div class="top-user-info">
+                        <div class="dropdown">
 
+                            <button class="btn p-0 border-0 bg-transparent dropdown-toggle d-flex align-items-center"
+                                    type="button"
+                                    id="userProfileDropdown"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
 
-                            <!-- Avatar -->
+                                <!-- Avatar -->
+                                <div class="top-user-avatar">
 
-                            <div class="top-user-avatar">
+                                    @{
+                                        string initials = "U";
 
-                                @{
-                                    string initials = "U";
-
-                                    if (!string.IsNullOrWhiteSpace(
-                                        currentUserName))
-                                    {
-                                        var nameParts =
-                                            currentUserName
-                                                .Split(
-                                                    ' ',
-                                                    StringSplitOptions
-                                                        .RemoveEmptyEntries);
-
-                                        if (nameParts.Length >= 2)
+                                        if (!string.IsNullOrWhiteSpace(currentUserName))
                                         {
-                                            initials =
-                                                $"{nameParts[0][0]}{nameParts[1][0]}"
-                                                    .ToUpper();
-                                        }
-                                        else
-                                        {
-                                            initials =
-                                                nameParts[0][0]
-                                                    .ToString()
-                                                    .ToUpper();
+                                            var nameParts =
+                                                currentUserName
+                                                    .Split(
+                                                        ' ',
+                                                        StringSplitOptions.RemoveEmptyEntries);
+
+                                            if (nameParts.Length >= 2)
+                                            {
+                                                initials =
+                                                    $"{nameParts[0][0]}{nameParts[1][0]}"
+                                                        .ToUpper();
+                                            }
+                                            else
+                                            {
+                                                initials =
+                                                    nameParts[0][0]
+                                                        .ToString()
+                                                        .ToUpper();
+                                            }
                                         }
                                     }
-                                }
 
-                                @initials
+                                    @initials
 
-                            </div>
+                                </div>
+
+                                <!-- User Details -->
+                                <div class="top-user-details text-start">
+
+                                    <span class="top-user-name">
+                                        @currentUserName
+                                    </span>
+
+                                    <span class="top-user-email">
+                                        @currentUserEmail
+                                    </span>
+
+                                    <span class="top-role">
+                                        @currentUserRole
+                                    </span>
+
+                                </div>
+
+                            </button>
 
 
-                            <!-- User Details -->
+                            <!-- USER MENU -->
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0"
+                                aria-labelledby="userProfileDropdown">
 
-                            <div class="top-user-details">
+                                <!-- Profile -->
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Account"
+                                       asp-action="Profile">
 
-                                <span class="top-user-name">
+                                        <i class="bi bi-person-circle me-2 text-primary"></i>
+                                        Profile
 
-                                    @currentUserName
-
-                                </span>
-
-
-                                <span class="top-user-email">
-
-                                    @currentUserEmail
-
-                                </span>
+                                    </a>
+                                </li>
 
 
-                                <span class="top-role">
+                                <!-- Change Password -->
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Account"
+                                       asp-action="ChangePassword">
 
-                                    @currentUserRole
+                                        <i class="bi bi-key-fill me-2 text-primary"></i>
+                                        Change Password
 
-                                </span>
+                                    </a>
+                                </li>
 
-                            </div>
+
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+
+
+                                <!-- Logout -->
+                                <li>
+                                    <form asp-controller="Account"
+                                          asp-action="Logout"
+                                          method="post"
+                                          class="m-0">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="dropdown-item text-danger">
+
+                                            <i class="bi bi-box-arrow-right me-2"></i>
+                                            Logout
+
+                                        </button>
+
+                                    </form>
+                                </li>
+
+                            </ul>
 
                         </div>
 
 
-                        <!-- =================================================
+<!-- =================================================
                              TOP LOGOUT
                              ================================================= -->
 
